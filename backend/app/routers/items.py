@@ -188,6 +188,7 @@ def create_item(data: ItemCreate, session: SessionDep, settings: SettingsDep, to
         if item.status is GameStatus.wishlist and item.rating is not None:
             raise invalid("wishlist games can't be rated")
         link_default_device(session, item)
+        titles.share_rating(session, item)
 
     session.commit()
     return read_item(session, item.id, settings, today)
@@ -229,6 +230,8 @@ def update_item(item_id: int, data: ItemUpdate, session: SessionDep, settings: S
             if other.status is not GameStatus.wishlist:
                 for key, value in shared.items():
                     setattr(other, key, value)
+    elif {"name", "category_id"} & changes.keys() or new_status is not None:
+        titles.share_rating(session, item)  # may now be another platform's entry of a game
 
     session.commit()
     return read_item(session, item_id, settings, today)
@@ -269,6 +272,7 @@ def add_copy(item_id: int, data: CopyCreate, session: SessionDep, settings: Sett
     status.copy_added(item)
     if item.kind is ItemKind.game:
         link_default_device(session, item)
+        titles.share_rating(session, item)  # a wishlist game just bought
     session.commit()
     return read_item(session, item_id, settings, today)
 

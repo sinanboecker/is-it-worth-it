@@ -200,3 +200,33 @@ def test_0012_0014_existing_copies_are_not_won_traded_or_backups(engine):
     command.upgrade(alembic_config(engine), "0014")
     with engine.connect() as conn:
         assert conn.execute(text("SELECT backup FROM copy")).scalar() == 0
+
+
+def test_0018_shares_rating_and_heart_across_platforms(engine):
+    command.upgrade(alembic_config(engine), "0017")
+    with engine.begin() as conn:
+        for cid, name in ((1, "PS5"), (2, "PC"), (3, "Switch")):
+            conn.execute(
+                text(f"INSERT INTO category (id, name, type, sort_order) VALUES ({cid}, '{name}', 'platform', 0)")
+            )
+        rows = [  # id, category, name, status, rating (half-stars), favorite, updated_at, rawg_id
+            (1, 1, "Mafia: The Old Country", "playing", 9, 1, "2025-08-10", "NULL"),
+            (2, 2, "Mafia – The Old Country", "backlog", "NULL", 0, "2025-09-01", "NULL"),
+            (3, 3, "MAFIA The Old Country", "wishlist", "NULL", 0, "2025-09-02", "NULL"),  # not owned: left alone
+            (4, 1, "Hades", "finished", 8, 0, "2024-01-01", 2),
+            (5, 2, "Hades (Steam)", "finished", 6, 0, "2025-01-01", 2),  # same RAWG game, rated later: wins
+            (6, 2, "Zelda", "backlog", 10, 1, "2024-01-01", "NULL"),  # alone
+        ]
+        for i, c, name, status, rating, fav, updated, rawg in rows:
+            conn.execute(
+                text(
+                    "INSERT INTO item (id, category_id, kind, name, status, rating, favorite, rawg_id, created_at,"
+                    f" updated_at) VALUES ({i}, {c}, 'game', :name, '{status}', {rating}, {fav}, {rawg}, '2024-01-01',"
+                    f" '{updated}')"
+                ),
+                {"name": name},
+            )
+    command.upgrade(alembic_config(engine), "0018")
+    with engine.connect() as conn:
+        got = {i: (r, f) for i, r, f in conn.execute(text("SELECT id, rating, favorite FROM item ORDER BY id"))}
+    assert got == {1: (9, 1), 2: (9, 1), 3: (None, 0), 4: (6, 0), 5: (6, 0), 6: (10, 1)}

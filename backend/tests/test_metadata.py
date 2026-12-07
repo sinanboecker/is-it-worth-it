@@ -229,7 +229,9 @@ def test_a_game_matched_on_rawg_is_found_on_other_platforms_by_rawgs_name(api, f
     matched = api.game(ps5["id"], name="Witcher 3 GOTY (PS5)")
     assert api.get(f"/items/{plain['id']}")["other_platforms"] == []
 
-    api.post(f"/items/{matched['id']}/metadata", {"rawg_id": 3})  # its own name is kept
+    api.patch(f"/items/{plain['id']}", {"rating": 4, "favorite": True})
+    matched = api.post(f"/items/{matched['id']}/metadata", {"rawg_id": 3})  # its own name is kept
+    assert (matched["rating"], matched["favorite"]) == (4, True)  # now the same game: its rating and heart
     assert [o["id"] for o in api.get(f"/items/{plain['id']}")["other_platforms"]] == [matched["id"]]
     assert [o["id"] for o in api.get(f"/items/{matched['id']}")["other_platforms"]] == [plain["id"]]
     listed = {i["id"]: i for i in api.get("/items", params={"q": "witcher"})}

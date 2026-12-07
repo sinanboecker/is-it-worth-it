@@ -698,3 +698,21 @@ def test_a_game_on_several_platforms_shares_its_rating_and_heart_and_has_totals(
         "times_finished": 0,
     }
     assert api.get(f"/items/{api.game(pc['id'], name='Alone')['id']}")["all_platforms"] is None
+
+
+def test_a_game_added_or_bought_on_another_platform_takes_over_its_rating_and_heart(api):
+    ps5, pc, switch = api.category("PS5"), api.category("PC"), api.category("Switch")
+    rated = api.game(ps5["id"], name="Mafia: The Old Country")
+    api.patch(f"/items/{rated['id']}", {"rating": 4.5, "favorite": True})
+
+    added = api.game(pc["id"], name="Mafia – The Old Country")  # a new entry of the same game
+    assert (added["rating"], added["favorite"]) == (4.5, True)
+
+    wished = api.game(switch["id"], name="Mafia The Old Country", price=None)  # wishlist: not rated
+    assert (wished["rating"], wished["favorite"]) == (None, False)
+    bought = api.post(f"/items/{wished['id']}/copies", {"buy_date": "2025-12-01", "buy_price_cents": 3000})
+    assert (bought["rating"], bought["favorite"]) == (4.5, True)
+
+    renamed = api.game(pc["id"], name="Something else")
+    renamed = api.patch(f"/items/{renamed['id']}", {"name": "Mafia: The Old Country"})
+    assert (renamed["rating"], renamed["favorite"]) == (4.5, True)

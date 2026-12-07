@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from sqlalchemy.orm import selectinload
 from sqlmodel import Session, select
 
-from app import calc, status
+from app import calc, status, titles
 from app.bundles import apply_split
 from app.models import Bundle, Copy, Item, ItemKind, SplitMode
 from app.routers.deps import (
@@ -94,6 +94,7 @@ def _add_entry(session: Session, bundle: Bundle, entry: BundleEntryIn) -> Copy:
     status.copy_added(item)
     if item.kind is ItemKind.game:
         link_default_device(session, item)
+        titles.share_rating(session, item)
     return copy
 
 

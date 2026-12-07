@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import or_
 from sqlmodel import Session, select
 
-from app import media, rawg, steam_store
+from app import media, rawg, steam_store, titles
 from app.models import Item, ItemKind
 from app.names import name_key
 from app.routers.deps import SessionDep, SettingsDep, TodayDep, load_game, load_item
@@ -81,6 +81,7 @@ def apply_metadata(session: Session, game: Item, rawg_id: int, rename: bool = Fa
         game.steam_app_id = steam_id
     if rename and info.name:
         game.name = info.name
+    titles.share_rating(session, game)  # RAWG's name may make it another platform's entry of a game
 
 
 class ApplyMetadata(BaseModel):

@@ -2,7 +2,7 @@
 
 from sqlmodel import Session, select
 
-from app.models import Item, ItemKind
+from app.models import GameStatus, Item, ItemKind
 from app.names import name_key
 
 
@@ -39,3 +39,21 @@ def same_game(session: Session, item: Item, load_options=()) -> list[Item]:
         return []
     others = session.exec(select(Item).where(Item.id.in_(ids)).options(*load_options)).all()
     return sorted(others, key=lambda i: (i.category.sort_order, i.category.name.lower(), i.id))
+
+
+def share_rating(session: Session, item: Item) -> None:
+    """Rating and heart belong to the game, not to one platform: give all its owned entries the same ones. Called when
+    an entry may have joined a game on other platforms (added, bought, renamed or matched on RAWG): its own rating
+    counts if it has one, else the most recently changed entry's; the heart is set if any entry has it. (Changing the
+    rating or heart itself is shared in the item update.)"""
+    if item.kind is not ItemKind.game or item.status is GameStatus.wishlist:
+        return
+    session.flush()  # a new item needs its id to be told apart from the others
+    others = [o for o in same_game(session, item) if o.status is not GameStatus.wishlist]
+    if not others:
+        return
+    rated = sorted((o for o in others if o.rating is not None), key=lambda o: o.updated_at, reverse=True)
+    rating = item.rating if item.rating is not None else (rated[0].rating if rated else None)
+    favorite = item.favorite or any(o.favorite for o in others)
+    for entry in (item, *others):
+        entry.rating, entry.favorite = rating, favorite
