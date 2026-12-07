@@ -24,7 +24,8 @@ import { Link } from "react-router-dom";
 import { api, unwrap } from "@/api/client";
 import { useApiMutation, useCategories } from "@/api/queries";
 import type { CompletionRead, CopyRead, DlcRead, ItemRead, PlayLinkIn, PlaySession } from "@/api/types";
-import { confirmDelete, Empty, StatTile } from "@/components/common";
+import { confirmDelete, Empty, Figure, StatTile } from "@/components/common";
+import { useCategoryLookup } from "@/lib/categories";
 import { DateField, DeviceSelect, HoursInput, MoneyInput } from "@/components/inputs";
 import { EditBundleModal } from "@/components/Bundles";
 import { CopyModal } from "@/components/CopyModal";
@@ -592,6 +593,32 @@ export function ValueTiles({ item }: { item: ItemRead }) {
         <StatTile label="Games played" value={v.games_played_on} hint={v.emulated_games ? `${v.emulated_games} emulated` : undefined} />
       )}
     </SimpleGrid>
+  );
+}
+
+/** A game on several platforms: what all its entries cost and were played together (wishlist entries left out). */
+export function AllPlatformsCard({ item }: { item: ItemRead }) {
+  const categories = useCategoryLookup();
+  const all = item.all_platforms;
+  if (!all) return null;
+  const platforms = categories.names([item.category_id, ...item.other_platforms.map((o) => o.category_id)]);
+  return (
+    <Card withBorder padding="md" bg="var(--mantine-color-default-hover)">
+      <Group justify="space-between" mb="sm">
+        <Title order={4}>All platforms</Title>
+        <Text size="sm" c="dimmed">
+          {platforms}
+        </Text>
+      </Group>
+      <SimpleGrid cols={{ base: 2, sm: 3, lg: 6 }}>
+        <Figure label="Total paid" value={euros(all.total_paid_cents)} hint={`${all.entries} owned`} />
+        <Figure label="Net cost" value={euros(all.net_cost_cents)} />
+        <Figure label="Hours" value={hours(all.hours)} />
+        <Figure label="Cost per hour" value={perHour(all.cost_per_hour_cents)} />
+        <Figure label="Worth it?" value={all.worth_it ? "Yes ✔" : `${hours(all.hours_to_break_even)} left`} />
+        <Figure label="Finished" value={`${all.times_finished}×`} />
+      </SimpleGrid>
+    </Card>
   );
 }
 

@@ -667,3 +667,34 @@ def test_loaned_copies_are_like_backups_but_physical_or_digital(api):
     switch = api.post("/items", {"category_id": nintendo["id"], "kind": "hardware", "name": "Borrowed Switch"})
     lent = {"buy_price_cents": 0, "loaned": True}
     assert api.client.post(f"/api/v1/items/{switch['id']}/copies", json=lent).status_code == 422
+
+
+def test_a_game_on_several_platforms_shares_its_rating_and_heart_and_has_totals(api):
+    ps4, ps5, pc = api.category("PS4"), api.category("PS5"), api.category("PC")
+    old = api.game(ps4["id"], name="Ghost of Tsushima", price=6000)
+    new = api.game(ps5["id"], name="Ghost of Tsushima", price=2000)
+    wished = api.game(pc["id"], name="Ghost of Tsushima", price=None)  # on the wishlist: not owned
+    for game, device_category, played in ((old, ps4, 40), (new, ps5, 10)):
+        console = api.hardware(device_category["id"], name=f"{device_category['name']} console")
+        api.post(f"/items/{game['id']}/hours", {"hours": played, "hardware_id": console["id"]})
+
+    api.patch(f"/items/{new['id']}", {"rating": 4.5, "favorite": True})
+    assert {(api.get(f"/items/{g['id']}")["rating"], api.get(f"/items/{g['id']}")["favorite"]) for g in (old, new)} == {
+        (4.5, True)
+    }
+    assert (api.get(f"/items/{wished['id']}")["rating"], api.get(f"/items/{wished['id']}")["favorite"]) == (None, False)
+    api.patch(f"/items/{old['id']}", {"favorite": False})  # only the heart: the rating stays
+    assert (api.get(f"/items/{new['id']}")["rating"], api.get(f"/items/{new['id']}")["favorite"]) == (4.5, False)
+
+    combined = api.get(f"/items/{old['id']}")["all_platforms"]
+    assert combined == {
+        "entries": 2,  # the wishlist entry costs nothing and has no hours
+        "total_paid_cents": 8000,
+        "net_cost_cents": 8000,
+        "hours": 50,
+        "cost_per_hour_cents": 160,
+        "worth_it": True,
+        "hours_to_break_even": 0,
+        "times_finished": 0,
+    }
+    assert api.get(f"/items/{api.game(pc['id'], name='Alone')['id']}")["all_platforms"] is None

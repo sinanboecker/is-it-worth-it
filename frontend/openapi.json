@@ -4276,6 +4276,62 @@
   },
   "components": {
     "schemas": {
+      "AllPlatforms": {
+        "properties": {
+          "entries": {
+            "type": "integer",
+            "title": "Entries"
+          },
+          "total_paid_cents": {
+            "type": "integer",
+            "title": "Total Paid Cents"
+          },
+          "net_cost_cents": {
+            "type": "integer",
+            "title": "Net Cost Cents"
+          },
+          "hours": {
+            "type": "number",
+            "title": "Hours"
+          },
+          "cost_per_hour_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Hour Cents"
+          },
+          "worth_it": {
+            "type": "boolean",
+            "title": "Worth It"
+          },
+          "hours_to_break_even": {
+            "type": "number",
+            "title": "Hours To Break Even"
+          },
+          "times_finished": {
+            "type": "integer",
+            "title": "Times Finished"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entries",
+          "total_paid_cents",
+          "net_cost_cents",
+          "hours",
+          "cost_per_hour_cents",
+          "worth_it",
+          "hours_to_break_even",
+          "times_finished"
+        ],
+        "title": "AllPlatforms",
+        "description": "One game's entries on all platforms together (see app/titles.py). Wishlist entries cost nothing and have no\nhours, so they're left out; \"worth it\" uses the break-even of the entry asked for."
+      },
       "AppSettings": {
         "properties": {
           "break_even_cph": {
@@ -8382,6 +8438,16 @@
             "type": "array",
             "title": "Other Platforms",
             "default": []
+          },
+          "all_platforms": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllPlatforms"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "sessions": {
             "items": {

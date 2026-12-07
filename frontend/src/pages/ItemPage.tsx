@@ -39,6 +39,7 @@ import { useCategoryLookup } from "@/lib/categories";
 import { ggDealsUrl, steamUrl } from "@/lib/links";
 import {
   AboutSection,
+  AllPlatformsCard,
   CompletionsSection,
   CopiesSection,
   DevicesSection,
@@ -240,6 +241,7 @@ function ItemView({ item }: { item: ItemRead }) {
       )}
 
       <ValueTiles item={item} />
+      <AllPlatformsCard item={item} />
       {isGame && (item.rawg_id || item.summary) && <AboutSection game={item} onChangeMatch={() => setModal("metadata")} />}
 
       {wishlist ? (

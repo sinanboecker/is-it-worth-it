@@ -1204,6 +1204,29 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AllPlatforms
+         * @description One game's entries on all platforms together (see app/titles.py). Wishlist entries cost nothing and have no
+         *     hours, so they're left out; "worth it" uses the break-even of the entry asked for.
+         */
+        AllPlatforms: {
+            /** Entries */
+            entries: number;
+            /** Total Paid Cents */
+            total_paid_cents: number;
+            /** Net Cost Cents */
+            net_cost_cents: number;
+            /** Hours */
+            hours: number;
+            /** Cost Per Hour Cents */
+            cost_per_hour_cents: number | null;
+            /** Worth It */
+            worth_it: boolean;
+            /** Hours To Break Even */
+            hours_to_break_even: number;
+            /** Times Finished */
+            times_finished: number;
+        };
         /** AppSettings */
         AppSettings: {
             /**
@@ -2506,6 +2529,7 @@ export interface components {
              * @default []
              */
             other_platforms: components["schemas"]["OtherPlatform"][];
+            all_platforms?: components["schemas"]["AllPlatforms"] | null;
             /**
              * Sessions
              * @default []

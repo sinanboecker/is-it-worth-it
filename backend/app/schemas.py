@@ -415,6 +415,37 @@ class OtherPlatform(BaseModel):
     hours: float
 
 
+class AllPlatforms(BaseModel):
+    """One game's entries on all platforms together (see app/titles.py). Wishlist entries cost nothing and have no
+    hours, so they're left out; "worth it" uses the break-even of the entry asked for."""
+
+    entries: int
+    total_paid_cents: int
+    net_cost_cents: int
+    hours: float
+    cost_per_hour_cents: int | None
+    worth_it: bool
+    hours_to_break_even: float
+    times_finished: int
+
+    @classmethod
+    def build(cls, games: list[Item], global_break_even_cph: int) -> "AllPlatforms":
+        values = [v for v in (calc.game_value(g, global_break_even_cph) for g in games) if v is not None]
+        threshold = calc.threshold_for(games[0], global_break_even_cph)
+        net = sum(v.net_cost_cents for v in values)
+        minutes = sum(v.minutes for v in values)
+        return cls(
+            entries=len(values),
+            total_paid_cents=sum(v.total_paid_cents for v in values),
+            net_cost_cents=net,
+            hours=calc.minutes_to_hours(minutes),
+            cost_per_hour_cents=calc.cost_per_hour(net, minutes),
+            worth_it=calc.is_worth_it(net, minutes, threshold),
+            hours_to_break_even=calc.hours_to_break_even(net, minutes, threshold),
+            times_finished=sum(v.times_finished for v in values),
+        )
+
+
 class ItemRead(ItemSummary):
     notes: str | None
     rawg_slug: str | None
@@ -431,6 +462,7 @@ class ItemRead(ItemSummary):
     completions: list[CompletionRead]
     played_games: list[PlayLinkRead] = []  # hardware only: games played on this device (hardware_name = game name)
     other_platforms: list[OtherPlatform] = []  # games only: the same game in other categories
+    all_platforms: AllPlatforms | None = None  # games on several platforms: this entry and the others together
     sessions: list[PlaySessionRead] = []  # games only, newest first
     unlogged_hours: float = Field(0, description="hours without a play session (logged before, or set directly)")
     worth_it_since: date | None = Field(None, description="the session's date that made the game worth it")

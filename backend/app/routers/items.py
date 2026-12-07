@@ -26,6 +26,7 @@ from app.routers.deps import (
     not_found,
 )
 from app.schemas import (
+    AllPlatforms,
     CompletionCreate,
     CompletionRead,
     CompletionUpdate,
@@ -56,6 +57,9 @@ def read_item(session: Session, item_id: int, settings: AppSettings, today: date
     session.expire_all()
     item = load_item(session, item_id)
     read = ItemRead.build(item, settings.break_even_cph, today)
+    others = titles.same_game(session, item, ITEM_LOAD_OPTIONS)
+    if others:
+        read.all_platforms = AllPlatforms.build([item, *others], settings.break_even_cph)
     read.other_platforms = [
         OtherPlatform(
             id=other.id,
@@ -64,7 +68,7 @@ def read_item(session: Session, item_id: int, settings: AppSettings, today: date
             status=other.status,
             hours=calc.minutes_to_hours(calc.game_minutes(other)),
         )
-        for other in titles.same_game(session, item, ITEM_LOAD_OPTIONS)
+        for other in others
     ]
     return read
 
@@ -218,6 +222,13 @@ def update_item(item_id: int, data: ItemUpdate, session: SessionDep, settings: S
         _apply_status_error(status.set_status, item, new_status, today, finished_on)
     if item.status is GameStatus.wishlist and item.rating is not None:
         raise invalid("wishlist games can't be rated")
+    # rating and heart belong to the game, not to one platform: its owned entries on other platforms get them too
+    shared = {key: getattr(item, key) for key in ("rating", "favorite") if key in changes}
+    if shared and item.kind is ItemKind.game:
+        for other in titles.same_game(session, item):
+            if other.status is not GameStatus.wishlist:
+                for key, value in shared.items():
+                    setattr(other, key, value)
 
     session.commit()
     return read_item(session, item_id, settings, today)

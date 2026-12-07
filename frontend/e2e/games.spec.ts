@@ -525,3 +525,27 @@ test("hours become play sessions unless unticked; sessions can be edited and del
   await page.goto("/now-playing");
   await expect(page.getByText(/Played this week \d/)).toBeVisible();
 });
+
+test("a game on two platforms shows totals for both and shares its heart", async ({ page, request }) => {
+  const { category } = await setup(request);
+  const other = await (await request.post("/api/v1/categories", { data: { name: `PS5 ${category.id}` } })).json();
+  const name = `Shared ${category.id}`;
+  const add = async (categoryId: number, price: number) =>
+    (
+      await request.post("/api/v1/items", {
+        data: { category_id: categoryId, kind: "game", name, first_copy: { buy_date: "2024-01-01", buy_price_cents: price } },
+      })
+    ).json();
+  const first = await add(category.id, 6000);
+  const second = await add(other.id, 2000);
+
+  await page.goto(`/items/${first.id}`);
+  const all = page.locator(".mantine-Card-root").filter({ has: page.getByRole("heading", { name: "All platforms" }) });
+  await expect(all).toContainText("80,00 €"); // 60 € + 20 €
+  await expect(all).toContainText(`${category.name} · ${other.name}`);
+
+  await page.getByRole("button", { name: "Add to favorites" }).click();
+  await expect(page.getByText(`${name} is a favorite ❤`)).toBeVisible();
+  await page.goto(`/items/${second.id}`);
+  await expect(page.getByRole("button", { name: "Remove from favorites" })).toBeVisible(); // the other platform too
+});
