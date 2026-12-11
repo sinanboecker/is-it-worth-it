@@ -3,7 +3,7 @@ import pkg from "../package.json" with { type: "json" };
 import { fillMoney, pickSegment, setup } from "./helpers";
 
 test("add a game, log hours, finish it, see it in the journal", async ({ page, request }) => {
-  const { category } = await setup(request);
+  const { category, device } = await setup(request);
   const name = `Zelda ${category.id}`;
 
   await page.goto(`/categories/${category.id}`);
@@ -41,6 +41,8 @@ test("add a game, log hours, finish it, see it in the journal", async ({ page, r
 
   await page.getByRole("link", { name: "Journal" }).click();
   await expect(page.getByText(name).first()).toBeVisible();
+  // the device it was finished on (the one it was played on last)
+  await expect(page.locator(".mantine-Card-root", { hasText: name }).first()).toContainText(device.name);
   // totals of all finished games instead of the calendar, the game's category among them
   const totals = page.locator(".mantine-Card-root", { hasText: "All finished games" });
   await expect(totals.getByText("Games finished")).toBeVisible();

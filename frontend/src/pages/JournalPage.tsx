@@ -40,6 +40,11 @@ function EntryCard({ entry, onOpen }: { entry: JournalEntry; onOpen: () => void 
         <Text size="sm" fw={500} ta="center" lineClamp={2}>
           {entry.name}
         </Text>
+        {entry.hardware_name && (
+          <Text size="xs" c="dimmed" ta="center" lineClamp={1} title="Finished on">
+            {entry.hardware_name}
+          </Text>
+        )}
         <Stars value={entry.rating} size="xs" />
         <Group gap={4} justify="center">
           {entry.replay && (
