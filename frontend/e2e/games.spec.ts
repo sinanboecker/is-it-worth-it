@@ -586,3 +586,23 @@ test("a DLC can be included with the game or bought, and marked as finished", as
   await expect(page.getByRole("heading", { name: "DLC · 9,99 €" })).toBeVisible();
   await expect(row).not.toContainText("finished");
 });
+
+test("pick the order of Up next on Now Playing; it's remembered", async ({ page, request }) => {
+  const { category } = await setup(request);
+  const name = `Collector's edition ${category.id}`;
+  await request.post("/api/v1/items", {
+    data: { category_id: category.id, kind: "game", name, first_copy: { buy_date: "2026-01-01", buy_price_cents: 99_999_00 } },
+  });
+  await page.goto("/now-playing");
+  const order = page.getByRole("textbox", { name: "Up next order" });
+  await expect(order).toHaveValue("Oldest in backlog");
+  await order.click();
+  await page.getByRole("option", { name: "Most expensive" }).click();
+  await expect(page.getByRole("link", { name })).toBeVisible(); // the most expensive backlog game of all
+  await page.reload();
+  await expect(order).toHaveValue("Most expensive");
+
+  await order.click();
+  await page.getByRole("option", { name: "Random" }).click();
+  await expect(page.getByRole("button", { name: "Shuffle" })).toBeVisible();
+});

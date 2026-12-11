@@ -1,5 +1,5 @@
 import { notifications } from "@mantine/notifications";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, unwrap } from "./client";
 import type { paths } from "./schema";
@@ -33,8 +33,15 @@ export const useHardware = () =>
 export const useStores = () =>
   useQuery({ queryKey: ["stores"], queryFn: () => unwrap(api.GET("/api/v1/stores")) });
 
-export const useNowPlaying = () =>
-  useQuery({ queryKey: ["now-playing"], queryFn: () => unwrap(api.GET("/api/v1/now-playing")) });
+export type UpNextOrder = NonNullable<NonNullable<paths["/api/v1/now-playing"]["get"]["parameters"]["query"]>["up_next"]>;
+
+/** `upNext`: the order of the backlog games suggested to play next. */
+export const useNowPlaying = (upNext: UpNextOrder = "oldest") =>
+  useQuery({
+    queryKey: ["now-playing", upNext],
+    queryFn: () => unwrap(api.GET("/api/v1/now-playing", { params: { query: { up_next: upNext } } })),
+    placeholderData: keepPreviousData, // switching the order keeps the page instead of loading it again
+  });
 
 export const useJournal = (query: JournalQuery) =>
   useQuery({

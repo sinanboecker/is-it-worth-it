@@ -301,7 +301,8 @@ class NowPlayingOut(BaseModel):
 
 
 @router.get("/now-playing", response_model=NowPlayingOut)
-def now_playing(session: SessionDep, settings: SettingsDep, today: TodayDep):
+def now_playing(session: SessionDep, settings: SettingsDep, today: TodayDep, up_next: stats.UpNextOrder = "oldest"):
+    """Games being played and on hold, and backlog games to play next in the order asked for."""
     games = [i for i in load_items(session) if i.kind is ItemKind.game]
 
     def card(game: Item) -> NowPlayingCard:
@@ -318,5 +319,8 @@ def now_playing(session: SessionDep, settings: SettingsDep, today: TodayDep):
     return NowPlayingOut(
         playing=cards(GameStatus.playing),
         on_hold=cards(GameStatus.on_hold),
-        up_next=[ItemSummary.build(g, settings.break_even_cph) for g in stats.up_next(games)],
+        up_next=[
+            ItemSummary.build(g, settings.break_even_cph)
+            for g in stats.up_next(games, settings.break_even_cph, up_next)
+        ],
     )

@@ -3,10 +3,12 @@
 All functions take already-loaded items (with copies, links, DLC, completions) and return plain dataclasses.
 """
 
+import random
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from typing import Literal
 
 from sqlmodel import Session, select
 
@@ -275,10 +277,40 @@ def now_playing_order(game: Item) -> tuple:
     )
 
 
-def up_next(items: Iterable[Item], limit: int = 5) -> list[Item]:
-    backlog = [g for g in games(items) if g.status is GameStatus.backlog]
-    backlog.sort(key=lambda g: (calc.copy_stats(g.copies).first_bought_on or date.max, g.name.lower()))
-    return backlog[:limit]
+UpNextOrder = Literal["oldest", "newest", "expensive", "cheapest", "new_release", "old_release", "started", "random"]
+
+
+def up_next(
+    items: Iterable[Item], global_break_even_cph: int, order: UpNextOrder = "oldest", limit: int = 5
+) -> list[Item]:
+    """Backlog games to play next: bought longest ago (default) or most recently, by net cost, by release date
+    (unknown dates last), already started (hours, most first; games without hours are left out) or at random."""
+    backlog = sorted((g for g in games(items) if g.status is GameStatus.backlog), key=lambda g: g.name.lower())
+    if order == "random":
+        return random.sample(backlog, min(limit, len(backlog)))
+
+    def bought(g: Item) -> date | None:
+        return calc.copy_stats(g.copies).first_bought_on
+
+    def net_cost(g: Item) -> int:
+        value = calc.game_value(g, global_break_even_cph)
+        return value.net_cost_cents if value else 0
+
+    def minutes(g: Item) -> int:
+        return calc.game_minutes(g)
+
+    if order == "started":
+        backlog = [g for g in backlog if minutes(g) > 0]
+    keys: dict[str, Callable[[Item], tuple]] = {
+        "oldest": lambda g: (bought(g) or date.max,),
+        "newest": lambda g: (-(bought(g) or date.min).toordinal(),),
+        "expensive": lambda g: (-net_cost(g),),
+        "cheapest": lambda g: (net_cost(g),),
+        "new_release": lambda g: (g.release_date is None, -(g.release_date or date.min).toordinal()),
+        "old_release": lambda g: (g.release_date is None, g.release_date or date.max),
+        "started": lambda g: (-minutes(g),),
+    }
+    return sorted(backlog, key=keys[order])[:limit]  # stable: ties stay by name
 
 
 def by_category(items: Iterable[Item]) -> dict[int, list[Item]]:

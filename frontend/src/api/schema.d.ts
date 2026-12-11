@@ -849,7 +849,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Now Playing */
+        /**
+         * Now Playing
+         * @description Games being played and on hold, and backlog games to play next in the order asked for.
+         */
         get: operations["now_playing_api_v1_now_playing_get"];
         put?: never;
         post?: never;
@@ -5270,7 +5273,9 @@ export interface operations {
     };
     now_playing_api_v1_now_playing_get: {
         parameters: {
-            query?: never;
+            query?: {
+                up_next?: "oldest" | "newest" | "expensive" | "cheapest" | "new_release" | "old_release" | "started" | "random";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -5284,6 +5289,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NowPlayingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

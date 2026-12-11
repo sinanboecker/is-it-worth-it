@@ -1,10 +1,10 @@
-import { Anchor, Button, Card, Collapse, Group, Progress, SimpleGrid, Stack, Text, Title } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
-import { IconCheck, IconPlayerPause, IconPlayerPlay, IconPlus, IconX } from "@tabler/icons-react";
+import { Anchor, Button, Card, Collapse, Group, Progress, Select, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { useDisclosure, useLocalStorage } from "@mantine/hooks";
+import { IconArrowsShuffle, IconCheck, IconPlayerPause, IconPlayerPlay, IconPlus, IconX } from "@tabler/icons-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, unwrap } from "@/api/client";
-import { useApiMutation, useNowPlaying, usePlayed } from "@/api/queries";
+import { useApiMutation, useNowPlaying, usePlayed, type UpNextOrder } from "@/api/queries";
 import type { GameStatus, ItemSummary, NowPlayingCard } from "@/api/types";
 import { Cover, Empty, imageOf, PageHeader, QueryView } from "@/components/common";
 import { Stars } from "@/components/inputs";
@@ -120,8 +120,25 @@ function UpNextCard({ game }: { game: ItemSummary }) {
   );
 }
 
+const UP_NEXT_ORDERS: { value: UpNextOrder; label: string }[] = [
+  { value: "oldest", label: "Oldest in backlog" },
+  { value: "newest", label: "Newest bought" },
+  { value: "expensive", label: "Most expensive" },
+  { value: "cheapest", label: "Cheapest" },
+  { value: "new_release", label: "Newest release" },
+  { value: "old_release", label: "Oldest release" },
+  { value: "started", label: "Already started" },
+  { value: "random", label: "Random" },
+];
+
 export function NowPlayingPage() {
-  const query = useNowPlaying();
+  // the order of "Up next", remembered in the browser
+  const [upNext, setUpNext] = useLocalStorage<UpNextOrder>({
+    key: "up-next-order",
+    defaultValue: "oldest",
+    getInitialValueInEffect: false,
+  });
+  const query = useNowPlaying(upNext);
   const played = usePlayed();
   const [onHoldOpen, { toggle }] = useDisclosure(true);
   return (
@@ -162,16 +179,36 @@ export function NowPlayingPage() {
             </div>
           )}
 
-          {data.up_next.length > 0 && (
+          {(data.up_next.length > 0 || upNext !== "oldest") && (
             <div>
-              <Title order={4} mb="xs">
-                Up next <Text span c="dimmed" size="sm">(oldest in your backlog)</Text>
-              </Title>
-              <SimpleGrid cols={{ base: 2, sm: 3, md: 5 }}>
-                {data.up_next.map((game) => (
-                  <UpNextCard key={game.id} game={game} />
-                ))}
-              </SimpleGrid>
+              <Group justify="space-between" mb="xs">
+                <Title order={4}>Up next</Title>
+                <Group gap="xs">
+                  {upNext === "random" && (
+                    <Button size="xs" variant="subtle" leftSection={<IconArrowsShuffle size={14} />} onClick={() => query.refetch()}>
+                      Shuffle
+                    </Button>
+                  )}
+                  <Select
+                    aria-label="Up next order"
+                    size="xs"
+                    w={200}
+                    data={UP_NEXT_ORDERS}
+                    value={upNext}
+                    onChange={(v) => v && setUpNext(v as UpNextOrder)}
+                    allowDeselect={false}
+                  />
+                </Group>
+              </Group>
+              {data.up_next.length ? (
+                <SimpleGrid cols={{ base: 2, sm: 3, md: 5 }}>
+                  {data.up_next.map((game) => (
+                    <UpNextCard key={game.id} game={game} />
+                  ))}
+                </SimpleGrid>
+              ) : (
+                <Empty>{upNext === "started" ? "No backlog game has hours yet." : "Your backlog is empty."}</Empty>
+              )}
             </div>
           )}
         </Stack>

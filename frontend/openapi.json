@@ -3109,7 +3109,30 @@
           "stats"
         ],
         "summary": "Now Playing",
+        "description": "Games being played and on hold, and backlog games to play next in the order asked for.",
         "operationId": "now_playing_api_v1_now_playing_get",
+        "parameters": [
+          {
+            "name": "up_next",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "oldest",
+                "newest",
+                "expensive",
+                "cheapest",
+                "new_release",
+                "old_release",
+                "started",
+                "random"
+              ],
+              "type": "string",
+              "default": "oldest",
+              "title": "Up Next"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -3117,6 +3140,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NowPlayingOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }

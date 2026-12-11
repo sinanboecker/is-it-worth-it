@@ -3,6 +3,9 @@
 from datetime import date, timedelta
 
 import pytest
+from sqlmodel import Session
+
+from app.models import Item
 
 
 @pytest.fixture
@@ -206,3 +209,36 @@ def test_top_lists_skip_free_and_nearly_even_items(api):
     almost = api.get("/stats/top", params={"metric": "hours_to_break_even"})
     assert [g["name"] for g in almost] == ["Far"]
     assert not api.get("/items", params={"q": "Nearly"})[0]["value"]["worth_it"]
+
+
+def test_up_next_orders(api, engine):
+    nintendo = api.category()
+    switch = api.hardware(nintendo["id"])
+    games = {
+        "Old cheap": ("2020-01-01", 1000, "1990-01-01"),
+        "New pricey": ("2025-01-01", 7000, "2024-05-05"),
+        "Middle": ("2023-01-01", 3000, None),  # release date unknown
+    }
+    ids = {}
+    for name, (bought, price, _released) in games.items():
+        ids[name] = api.game(nintendo["id"], name=name, price=price, buy_date=bought)["id"]
+    with Session(engine) as session:
+        for name, (_, _, released) in games.items():
+            if released:
+                session.get(Item, ids[name]).release_date = date.fromisoformat(released)
+        session.commit()
+    api.post(f"/items/{ids['Middle']}/hours", {"hours": 2, "hardware_id": switch["id"]})
+    api.patch(f"/items/{ids['Middle']}", {"status": "backlog"})  # played a bit, still in the backlog
+
+    def order(name):
+        return [g["name"] for g in api.get("/now-playing", params={"up_next": name})["up_next"]]
+
+    assert order("oldest") == ["Old cheap", "Middle", "New pricey"]
+    assert order("newest") == ["New pricey", "Middle", "Old cheap"]
+    assert order("expensive") == ["New pricey", "Middle", "Old cheap"]
+    assert order("cheapest") == ["Old cheap", "Middle", "New pricey"]
+    assert order("new_release") == ["New pricey", "Old cheap", "Middle"]  # unknown release dates last
+    assert order("old_release") == ["Old cheap", "New pricey", "Middle"]
+    assert order("started") == ["Middle"]  # only games with hours
+    assert sorted(order("random")) == sorted(games)
+    assert api.client.get("/api/v1/now-playing", params={"up_next": "nonsense"}).status_code == 422
