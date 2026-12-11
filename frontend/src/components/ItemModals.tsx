@@ -160,6 +160,10 @@ export function DlcModal({ game, dlc, opened, onClose }: ModalProps & { game: It
   const [buyDate, setBuyDate] = useState<string | null>(dlc?.buy_date ?? todayIso());
   const [price, setPrice] = useState<number | null>(dlc?.price_cents ?? null);
   const [store, setStore] = useState<string | null>(dlc?.store ?? null);
+  // included with the game (e.g. in an edition): free and no buy date of its own
+  const [included, setIncluded] = useState(dlc?.included ?? false);
+  const [finished, setFinished] = useState(dlc?.finished ?? false);
+  const [finishedOn, setFinishedOn] = useState<string | null>(dlc?.finished_on ?? null);
   const [ids, setIds] = useState({ steam_app_id: dlc?.steam_app_id ?? null, rawg_id: dlc?.rawg_id ?? null });
   const suggestions = useDlcSuggestions(game.id, !dlc);
   const pickSuggestion = (value: string) => {
@@ -171,7 +175,16 @@ export function DlcModal({ game, dlc, opened, onClose }: ModalProps & { game: It
   };
   const mutation = useApiMutation(
     () => {
-      const body = { name, buy_date: buyDate!, price_cents: price!, store, ...ids };
+      const body = {
+        name,
+        buy_date: included ? null : buyDate,
+        price_cents: included ? 0 : price!,
+        store: included ? null : store,
+        included,
+        finished,
+        finished_on: finished ? finishedOn : null,
+        ...ids,
+      };
       return dlc
         ? unwrap(api.PATCH("/api/v1/items/{item_id}/dlc/{dlc_id}", { params: { path: { item_id: game.id, dlc_id: dlc.id } }, body }))
         : unwrap(api.POST("/api/v1/items/{item_id}/dlc", { params: { path: { item_id: game.id } }, body }));
@@ -205,13 +218,33 @@ export function DlcModal({ game, dlc, opened, onClose }: ModalProps & { game: It
           required
           data-autofocus
         />
-        <Group grow>
-          <DateField label="Bought on" value={buyDate} onChange={setBuyDate} required />
-          <MoneyInput label="Price" value={price} onChange={setPrice} required />
+        <SegmentedControl
+          data={[
+            { value: "bought", label: "Bought" },
+            { value: "included", label: "Included with the game" },
+          ]}
+          value={included ? "included" : "bought"}
+          onChange={(v) => setIncluded(v === "included")}
+        />
+        {!included && (
+          <>
+            <Group grow>
+              <DateField label="Bought on" value={buyDate} onChange={setBuyDate} required />
+              <MoneyInput label="Price" value={price} onChange={setPrice} required />
+            </Group>
+            <StoreInput value={store} onChange={setStore} />
+          </>
+        )}
+        <Group grow align="flex-end">
+          <Checkbox label="Finished" checked={finished} onChange={(e) => setFinished(e.currentTarget.checked)} />
+          {finished && <DateField label="Finished on" placeholder="Unknown" value={finishedOn} onChange={setFinishedOn} clearable />}
         </Group>
-        <StoreInput value={store} onChange={setStore} />
         <Group justify="flex-end">
-          <Button onClick={() => mutation.mutate(undefined)} loading={mutation.isPending} disabled={!name.trim() || !buyDate || price === null}>
+          <Button
+            onClick={() => mutation.mutate(undefined)}
+            loading={mutation.isPending}
+            disabled={!name.trim() || (!included && (!buyDate || price === null))}
+          >
             Save
           </Button>
         </Group>

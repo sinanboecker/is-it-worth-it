@@ -216,6 +216,32 @@ def test_dlc_adds_to_game_cost(api):
     assert game["value"]["dlc_cost_cents"] == 0
 
 
+def test_dlc_included_or_bought_and_finished(api):
+    nintendo = api.category()
+    game = api.game(nintendo["id"], price=4000)
+    url = f"/items/{game['id']}/dlc"
+    game = api.post(url, {"name": "Season Pass", "included": True, "buy_date": "2024-02-02", "price_cents": 999})
+    (dlc,) = game["dlcs"]
+    assert (dlc["included"], dlc["price_cents"], dlc["buy_date"], dlc["store"]) == (True, 0, None, None)
+    assert game["value"]["total_paid_cents"] == 4000  # included: costs nothing
+    assert api.client.post(f"/api/v1{url}", json={"name": "No date", "price_cents": 500}).status_code == 422
+
+    dlc_url = f"{url}/{dlc['id']}"
+    dlc = api.patch(dlc_url, {"finished_on": "2025-03-04"})["dlcs"][0]  # a finish date means finished
+    assert (dlc["finished"], dlc["finished_on"]) == (True, "2025-03-04")
+    dlc = api.patch(dlc_url, {"finished": False})["dlcs"][0]
+    assert (dlc["finished"], dlc["finished_on"]) == (False, None)
+    dlc = api.patch(dlc_url, {"finished": True})["dlcs"][0]  # finished, date unknown
+    assert (dlc["finished"], dlc["finished_on"]) == (True, None)
+
+    # bought after all: needs its date and price
+    assert api.client.patch(f"/api/v1{dlc_url}", json={"included": False}).status_code == 422
+    game = api.patch(dlc_url, {"included": False, "buy_date": "2024-02-02", "price_cents": 999})
+    assert game["value"]["dlc_cost_cents"] == 999
+    years = {r["year"]: r for r in api.get("/stats/yearly")}
+    assert years[2024]["dlc_spent_cents"] == 999
+
+
 def test_completions_and_status(api):
     nintendo = api.category()
     switch = api.hardware(nintendo["id"])

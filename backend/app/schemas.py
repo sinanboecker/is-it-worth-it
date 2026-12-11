@@ -217,12 +217,15 @@ class HoursAdd(BaseModel):
 
 class DlcCreate(BaseModel):
     name: str = Field(min_length=1)
-    buy_date: date
+    buy_date: date | None = Field(None, description="needed unless the DLC was included with the game")
     store: str | None = None
-    price_cents: Cents
+    price_cents: Cents = Field(0, description="0 for DLC included with the game")
     steam_app_id: int | None = None
     rawg_id: int | None = None
     notes: str | None = None
+    included: bool = False
+    finished: bool = False
+    finished_on: date | None = None
 
 
 class DlcUpdate(BaseModel):
@@ -233,17 +236,23 @@ class DlcUpdate(BaseModel):
     steam_app_id: int | None = None
     rawg_id: int | None = None
     notes: str | None = None
+    included: bool | None = None
+    finished: bool | None = None
+    finished_on: date | None = None
 
 
 class DlcRead(ApiModel):
     id: int
     name: str
-    buy_date: date
+    buy_date: date | None
     store: str | None
     price_cents: int
     steam_app_id: int | None
     rawg_id: int | None
     notes: str | None
+    included: bool
+    finished: bool
+    finished_on: date | None
 
     @classmethod
     def build(cls, dlc: Dlc) -> "DlcRead":

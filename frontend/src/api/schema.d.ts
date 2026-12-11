@@ -1970,12 +1970,16 @@ export interface components {
             name: string;
             /**
              * Buy Date
-             * Format: date
+             * @description needed unless the DLC was included with the game
              */
-            buy_date: string;
+            buy_date?: string | null;
             /** Store */
             store?: string | null;
-            /** Price Cents */
+            /**
+             * Price Cents
+             * @description 0 for DLC included with the game
+             * @default 0
+             */
             price_cents: number;
             /** Steam App Id */
             steam_app_id?: number | null;
@@ -1983,6 +1987,18 @@ export interface components {
             rawg_id?: number | null;
             /** Notes */
             notes?: string | null;
+            /**
+             * Included
+             * @default false
+             */
+            included: boolean;
+            /**
+             * Finished
+             * @default false
+             */
+            finished: boolean;
+            /** Finished On */
+            finished_on?: string | null;
         };
         /** DlcGameOut */
         DlcGameOut: {
@@ -2014,11 +2030,8 @@ export interface components {
             id: number;
             /** Name */
             name: string;
-            /**
-             * Buy Date
-             * Format: date
-             */
-            buy_date: string;
+            /** Buy Date */
+            buy_date: string | null;
             /** Store */
             store: string | null;
             /** Price Cents */
@@ -2029,6 +2042,12 @@ export interface components {
             rawg_id: number | null;
             /** Notes */
             notes: string | null;
+            /** Included */
+            included: boolean;
+            /** Finished */
+            finished: boolean;
+            /** Finished On */
+            finished_on: string | null;
         };
         /** DlcSuggestion */
         DlcSuggestion: {
@@ -2072,6 +2091,12 @@ export interface components {
             rawg_id?: number | null;
             /** Notes */
             notes?: string | null;
+            /** Included */
+            included?: boolean | null;
+            /** Finished */
+            finished?: boolean | null;
+            /** Finished On */
+            finished_on?: string | null;
         };
         /** FetchMissing */
         FetchMissing: {

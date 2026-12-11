@@ -54,7 +54,8 @@ def store_stats(items: Iterable[Item]) -> list[StoreRow]:
             r = row(dlc.store)
             r.spent_cents += dlc.price_cents
             r.dlcs += 1
-            add_year(r, dlc.buy_date.year, dlc.price_cents)
+            if dlc.buy_date is not None:  # included with the game: no date, no cost
+                add_year(r, dlc.buy_date.year, dlc.price_cents)
     return sorted(rows.values(), key=lambda r: -r.spent_cents)
 
 
@@ -188,7 +189,8 @@ def dlc_stats(items: Iterable[Item], limit: int = 10) -> DlcStats:
         if not game.dlcs:
             continue
         for dlc in game.dlcs:
-            by_year[dlc.buy_date.year] += dlc.price_cents
+            if dlc.buy_date is not None:  # included with the game: no date, no cost
+                by_year[dlc.buy_date.year] += dlc.price_cents
         per_game.append(DlcGame(game.id, game.name, len(game.dlcs), sum(d.price_cents for d in game.dlcs)))
     per_game.sort(key=lambda g: -g.dlc_cost_cents)
     return DlcStats(

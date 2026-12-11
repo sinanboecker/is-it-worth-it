@@ -254,12 +254,15 @@ class Dlc(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     game_id: int = Field(foreign_key="item.id", index=True, ondelete="CASCADE")
     name: str
-    buy_date: date
+    buy_date: date | None = None  # None only for DLC included with the game
     store: str | None = None
     price_cents: int
     steam_app_id: int | None = None
     rawg_id: int | None = None
     notes: str | None = None
+    included: bool = False  # came with the game (e.g. in an edition): costs nothing, no buy date of its own
+    finished: bool = False
+    finished_on: date | None = None  # None = finished, date unknown
 
     game: Item = Relationship(back_populates="dlcs")
 

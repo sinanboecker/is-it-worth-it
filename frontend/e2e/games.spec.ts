@@ -549,3 +549,38 @@ test("a game on two platforms shows totals for both and shares its heart", async
   await page.goto(`/items/${second.id}`);
   await expect(page.getByRole("button", { name: "Remove from favorites" })).toBeVisible(); // the other platform too
 });
+
+test("a DLC can be included with the game or bought, and marked as finished", async ({ page, request }) => {
+  const { category } = await setup(request);
+  const game = await (
+    await request.post("/api/v1/items", {
+      data: { category_id: category.id, kind: "game", name: `DLC game ${category.id}`, first_copy: { buy_date: "2024-01-01", buy_price_cents: 4000 } },
+    })
+  ).json();
+  await page.goto(`/items/${game.id}`);
+  await page.getByRole("button", { name: "Add DLC" }).click();
+  let dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "Name" }).fill("Season Pass");
+  await pickSegment(dialog, "Included with the game");
+  await expect(dialog.getByRole("textbox", { name: "Price" })).toHaveCount(0); // free, no buy date
+  await dialog.getByRole("checkbox", { name: "Finished" }).check();
+  await dialog.getByRole("textbox", { name: "Finished on" }).fill("04.03.2025");
+  await dialog.getByRole("textbox", { name: "Finished on" }).press("Tab"); // closes the date picker
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("DLC added")).toBeVisible();
+
+  const row = page.getByRole("row", { name: /Season Pass/ });
+  await expect(row).toContainText("finished 04.03.2025");
+  await expect(row).toContainText("included");
+  await expect(page.getByRole("heading", { name: "DLC · 0,00 €" })).toBeVisible();
+
+  await row.getByRole("button", { name: "Edit DLC" }).click();
+  dialog = page.getByRole("dialog");
+  await pickSegment(dialog, "Bought");
+  await fillMoney(page, "Price", "9,99");
+  await dialog.getByRole("checkbox", { name: "Finished" }).uncheck();
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("DLC saved")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "DLC · 9,99 €" })).toBeVisible();
+  await expect(row).not.toContainText("finished");
+});

@@ -385,10 +385,17 @@ export function DlcSection({ game }: { game: ItemRead }) {
           <Table.Tbody>
             {game.dlcs.map((dlc) => (
               <Table.Tr key={dlc.id}>
-                <Table.Td>{dlc.name}</Table.Td>
-                <Table.Td>{day(dlc.buy_date)}</Table.Td>
+                <Table.Td>
+                  {dlc.name}
+                  {dlc.finished && (
+                    <Badge ml={6} size="sm" variant="light" color="green" tt="none">
+                      finished{dlc.finished_on ? ` ${day(dlc.finished_on)}` : ""}
+                    </Badge>
+                  )}
+                </Table.Td>
+                <Table.Td>{dlc.included ? <Text size="sm" c="dimmed">included</Text> : day(dlc.buy_date)}</Table.Td>
                 <Table.Td>{dlc.store}</Table.Td>
-                <Table.Td ta="right">{euros(dlc.price_cents)}</Table.Td>
+                <Table.Td ta="right">{dlc.included ? "–" : euros(dlc.price_cents)}</Table.Td>
                 <Table.Td>
                   <Group gap={4} justify="flex-end" wrap="nowrap">
                     <ActionIcon variant="subtle" onClick={() => setEditing(dlc)} aria-label="Edit DLC">

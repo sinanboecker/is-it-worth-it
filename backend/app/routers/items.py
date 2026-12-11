@@ -419,6 +419,19 @@ def delete_play_session(session_id: int, session: SessionDep, settings: Settings
 # --- DLC --------------------------------------------------------------------------------------
 
 
+def _check_dlc(dlc: Dlc) -> None:
+    """DLC included with the game costs nothing and has no buy date of its own; bought DLC needs its buy date. A
+    finish date means finished; not finished means no finish date."""
+    if dlc.included:
+        dlc.price_cents, dlc.buy_date = 0, None
+    elif dlc.buy_date is None:
+        raise invalid("bought DLC needs a buy date")
+    if dlc.finished_on is not None:
+        dlc.finished = True
+    if not dlc.finished:
+        dlc.finished_on = None
+
+
 def _load_dlc(game: Item, dlc_id: int) -> Dlc:
     for dlc in game.dlcs:
         if dlc.id == dlc_id:
@@ -437,8 +450,9 @@ def add_dlc(item_id: int, data: DlcCreate, session: SessionDep, settings: Settin
     if game.status is GameStatus.wishlist:
         raise invalid("add a copy of the game before adding DLC")
     dlc = Dlc(**data.model_dump())
-    if dlc.store is None and game.copies:
+    if dlc.store is None and game.copies and not dlc.included:
         dlc.store = max(game.copies, key=lambda c: c.buy_date or date.min).store
+    _check_dlc(dlc)
     game.dlcs.append(dlc)
     session.commit()
     return read_item(session, item_id, settings, today)
@@ -447,8 +461,15 @@ def add_dlc(item_id: int, data: DlcCreate, session: SessionDep, settings: Settin
 @router.patch("/items/{item_id}/dlc/{dlc_id}", response_model=ItemRead)
 def update_dlc(item_id: int, dlc_id: int, data: DlcUpdate, session: SessionDep, settings: SettingsDep, today: TodayDep):
     dlc = _load_dlc(load_game(session, item_id), dlc_id)
-    for key, value in data.model_dump(exclude_unset=True).items():
+    changes = data.model_dump(exclude_unset=True)
+    for key in ("name", "price_cents", "included", "finished"):
+        if key in changes and changes[key] is None:
+            del changes[key]  # not a value to store: stays as it is
+    for key, value in changes.items():
         setattr(dlc, key, value)
+    if changes.get("finished") is False:
+        dlc.finished_on = None  # not finished after all: its date goes too
+    _check_dlc(dlc)
     session.commit()
     return read_item(session, item_id, settings, today)
 

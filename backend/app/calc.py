@@ -289,6 +289,8 @@ def yearly_stats(
                 continue
             row(copy.buy_date.year).spent_cents += copy.buy_price_cents - (copy.sell_price_cents or 0)
         for dlc in game.dlcs:
+            if dlc.buy_date is None:  # included with the game: no date, no cost
+                continue
             r = row(dlc.buy_date.year)
             r.spent_cents += dlc.price_cents
             r.dlc_spent_cents += dlc.price_cents
