@@ -27,7 +27,8 @@ createRoot(document.getElementById("root")!).render(
       <DatesProvider settings={{ firstDayOfWeek: 1 }}>
         <QueryClientProvider client={queryClient}>
           <ModalsProvider>
-            <Notifications position="top-right" />
+            {/* bottom-right: away from the page header buttons (Hours, Finished, Save, …) they would cover */}
+            <Notifications position="bottom-right" />
             <RouterProvider router={router} />
           </ModalsProvider>
         </QueryClientProvider>

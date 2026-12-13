@@ -115,6 +115,10 @@ scripts/release.sh 0.2.0     # sets the version, commits "Release 0.2.0", tags v
 Follow the build under *Actions* on GitHub. The tag must match the version in `backend/pyproject.toml` and
 `frontend/package.json`, which `release.sh` takes care of.
 
+Before a release, add what's new to [`frontend/CHANGELOG.md`](frontend/CHANGELOG.md) under `## <version> – <date>`
+(`release.sh` refuses without it). The app shows the changelog under Settings and the new entries in a "What's new"
+window after an update.
+
 ### Unraid
 
 **1. Get the template** (once): in the Unraid web UI, open the terminal (`>_` icon, top right) and run

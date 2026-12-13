@@ -14,7 +14,7 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import { IconBrandGithub, IconDownload, IconEdit, IconPlus, IconSearch, IconTrash, IconUpload } from "@tabler/icons-react";
+import { IconBrandGithub, IconDownload, IconListDetails, IconEdit, IconPlus, IconSearch, IconTrash, IconUpload } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { notifications } from "@mantine/notifications";
 import { useState, type ReactNode } from "react";
@@ -25,6 +25,7 @@ import type { AppSettings, Category, SplitMode } from "@/api/types";
 import { confirmDelete, PageHeader, QueryView } from "@/components/common";
 import { CategoryIconFor } from "@/components/CategoryIcon";
 import { CategoryModal } from "@/components/CategoryModal";
+import { ChangelogModal } from "@/components/Changelog";
 import { MoneyInput } from "@/components/inputs";
 import { perHour } from "@/lib/format";
 import { options, SPLIT_MODE } from "@/lib/labels";
@@ -271,6 +272,7 @@ function MetadataSettings() {
 const REPOSITORY = "https://github.com/sinanboecker/is-it-worth-it";
 
 function AboutSection() {
+  const [changelog, setChangelog] = useState(false);
   return (
     <Section title="About">
       <Table variant="vertical" withTableBorder={false} maw={480}>
@@ -278,9 +280,14 @@ function AboutSection() {
           <Table.Tr>
             <Table.Th w={140}>Version</Table.Th>
             <Table.Td>
-              <Anchor href={`${REPOSITORY}/tree/v${__APP_VERSION__}`} target="_blank" rel="noreferrer">
-                {__APP_VERSION__}
-              </Anchor>
+              <Group gap="sm">
+                <Anchor href={`${REPOSITORY}/tree/v${__APP_VERSION__}`} target="_blank" rel="noreferrer">
+                  {__APP_VERSION__}
+                </Anchor>
+                <Button size="compact-xs" variant="light" leftSection={<IconListDetails size={14} />} onClick={() => setChangelog(true)}>
+                  Changelog
+                </Button>
+              </Group>
             </Table.Td>
           </Table.Tr>
           <Table.Tr>
@@ -300,6 +307,7 @@ function AboutSection() {
           </Table.Tr>
         </Table.Tbody>
       </Table>
+      {changelog && <ChangelogModal onClose={() => setChangelog(false)} />}
     </Section>
   );
 }

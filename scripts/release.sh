@@ -10,6 +10,7 @@ VERSION=${1:?usage: scripts/release.sh <version>, e.g. 0.2.0}
 [ "$(git branch --show-current)" = main ] || { echo "release from main"; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "commit or stash your changes first"; exit 1; }
 git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null && { echo "v$VERSION exists already"; exit 1; }
+grep -q "^## $VERSION " frontend/CHANGELOG.md || { echo "add what's new in $VERSION to frontend/CHANGELOG.md first"; exit 1; }
 
 sed -i.bak "s/^version = \".*\"/version = \"$VERSION\"/" backend/pyproject.toml && rm backend/pyproject.toml.bak  # -i.bak: works with GNU and BSD sed
 (cd frontend && npm version "$VERSION" --no-git-tag-version --allow-same-version >/dev/null)

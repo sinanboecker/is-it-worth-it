@@ -35,6 +35,7 @@ import { Link, Outlet, useLocation, useMatch, useNavigate } from "react-router-d
 import { useCategories } from "@/api/queries";
 import { categoryIcon } from "./CategoryIcon";
 import { CategoryModal } from "./CategoryModal";
+import { WhatsNew } from "./Changelog";
 import { NewItemModal } from "./ItemModals";
 import { RawgAttribution } from "./MetadataModals";
 import { SearchBar } from "./SearchBar";
@@ -156,6 +157,7 @@ export function Layout() {
           <RawgAttribution />
         </Box>
       </AppShell.Main>
+      <WhatsNew />
     </AppShell>
   );
 }

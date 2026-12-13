@@ -606,3 +606,33 @@ test("pick the order of Up next on Now Playing; it's remembered", async ({ page,
   await page.getByRole("option", { name: "Random" }).click();
   await expect(page.getByRole("button", { name: "Shuffle" })).toBeVisible();
 });
+
+test("after an update, a window shows what's new; Settings shows the whole changelog", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem("seeded")) {
+      localStorage.setItem("last-seen-version", "0.2.21"); // as if this browser last saw 0.2.21
+      sessionStorage.setItem("seeded", "1");
+    }
+  });
+  await page.goto("/dashboard");
+  const whatsNew = page.getByRole("dialog", { name: /what's new/ });
+  await expect(whatsNew).toBeVisible();
+  await expect(whatsNew).toContainText("0.2.22");
+  await expect(whatsNew).not.toContainText("0.2.21"); // already seen
+  await whatsNew.getByRole("button", { name: "Got it" }).click();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0); // seen now
+
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Changelog" }).click();
+  const changelog = page.getByRole("dialog", { name: "Changelog" });
+  await expect(changelog).toContainText("0.1.0");
+  await expect(changelog).toContainText("First release");
+});
+
+test("a first visit doesn't show what's new", async ({ page }) => {
+  await page.goto("/dashboard");
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
