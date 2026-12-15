@@ -35,7 +35,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.isitworthit.app.AppRequest
 import com.isitworthit.app.data.Repository
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 
 private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
@@ -59,7 +61,7 @@ private fun OfflineBanner() {
 private class SavedServer(val url: String?)
 
 @Composable
-fun AppRoot(repository: Repository) {
+fun AppRoot(repository: Repository, requests: MutableStateFlow<AppRequest?>) {
     // null until the saved address has been read; its value is null until one has been saved
     val saved by remember { repository.preferences.serverUrl.map { SavedServer(it) } }.collectAsState(initial = null)
     val serverUrl = (saved ?: return).url
@@ -84,15 +86,19 @@ fun AppRoot(repository: Repository) {
         repository.loadForOffline()
     }
     val offline by repository.offline.collectAsState()
+    val changes by repository.changes.collectAsState()
     CompositionLocalProvider(
         LocalServerUrl provides serverUrl,
         LocalOverlays provides overlays,
         LocalOffline provides offline,
+        LocalChanges provides changes,
+        LocalRequests provides requests,
         LocalCategoryNames provides categories.associate { it.id to it.name },
     ) {
         Scaffold(
             bottomBar = {
                 if (Tab.entries.any { it.route == currentRoute }) Column {
+                    TimerBar(repository, openGame = { nav.navigate("game/$it") })
                     if (offline) OfflineBanner()
                     NavigationBar {
                         Tab.entries.forEach { tab ->
@@ -165,6 +171,7 @@ fun AppRoot(repository: Repository) {
             }
         }
         OverlayHost(overlays)
+        AppRequests(repository, requests, openGame = { nav.navigate("game/$it") })
         WhatsNewDialog(repository)
     }
 }

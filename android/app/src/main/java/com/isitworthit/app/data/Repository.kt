@@ -56,6 +56,9 @@ class Repository(val preferences: AppPreferences, cacheDir: File) {
     val offline: StateFlow<Boolean> = cache.offline
     private var cached: Pair<String, Api>? = null
 
+    /** Counts changes made on top of a page, such as hours logged from the timer; open pages reload on each. */
+    val changes = MutableStateFlow(0)
+
     private suspend fun api(): Api {
         val url = preferences.serverUrl.first() ?: throw NoServerException()
         cached?.let { (cachedUrl, api) -> if (cachedUrl == url) return api }

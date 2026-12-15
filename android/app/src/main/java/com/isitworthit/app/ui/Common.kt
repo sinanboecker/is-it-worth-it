@@ -56,6 +56,9 @@ val LocalServerUrl = compositionLocalOf<String?> { null }
 /** Category names by id. */
 val LocalCategoryNames = compositionLocalOf<Map<Int, String>> { emptyMap() }
 
+/** See [com.isitworthit.app.data.Repository.changes]. */
+val LocalChanges = compositionLocalOf { 0 }
+
 /** True while the server can't be reached and saved data is shown. */
 val LocalOffline = compositionLocalOf { false }
 
@@ -195,7 +198,8 @@ fun <T> rememberLoadable(vararg keys: Any?, load: suspend () -> T): LoadableHand
     var state by remember { mutableStateOf<Loadable<T>>(Loadable.Loading) }
     var generation by remember { mutableIntStateOf(0) }
     var refreshing by remember { mutableStateOf(false) }
-    LaunchedEffect(*keys, generation) {
+    val changes = LocalChanges.current
+    LaunchedEffect(*keys, generation, changes) {
         if (state !is Loadable.Ready) state = Loadable.Loading else refreshing = true
         state = try {
             Loadable.Ready(load())

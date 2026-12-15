@@ -55,6 +55,9 @@ fun LogHoursDialog(
     itemId: Int,
     name: String,
     linked: List<PlayLink>,
+    initialHours: Double? = null,
+    /** With a timer: throws its time away. */
+    onDiscard: (() -> Unit)? = null,
     onDismiss: () -> Unit,
     onLogged: (HoursResult) -> Unit,
 ) {
@@ -63,7 +66,7 @@ fun LogHoursDialog(
     val linkedDevices = linked.sortedByDescending { it === last }.map { Device(it.hardwareId, it.hardwareName) }
     var devices by remember { mutableStateOf(linkedDevices) }
     var device by remember { mutableStateOf(linkedDevices.firstOrNull()) }
-    var input by remember { mutableStateOf("") }
+    var input by remember { mutableStateOf(numberText(initialHours)) }
     var day by remember { mutableStateOf(LocalDate.now().toString()) }
     var session by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -148,7 +151,10 @@ fun LogHoursDialog(
                 },
             ) { Text("Log") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = {
+            onDiscard?.let { TextButton(onClick = it) { Text("Discard", color = MaterialTheme.colorScheme.error) } }
+            TextButton(onClick = onDismiss) { Text(if (onDiscard == null) "Cancel" else "Keep running") }
+        },
     )
 }
 

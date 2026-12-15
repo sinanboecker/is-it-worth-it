@@ -1,5 +1,6 @@
 package com.isitworthit.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,12 +15,19 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val repository = (application as App).repository
+        val app = application as App
+        val repository = app.repository
+        if (savedInstanceState == null) app.request.value = AppRequest.from(intent)
         setContent {
             val theme by repository.preferences.theme.collectAsState(initial = ThemeMode.System)
             AppTheme(theme) {
-                AppRoot(repository)
+                AppRoot(repository, app.request)
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        AppRequest.from(intent)?.let { (application as App).request.value = it }
     }
 }

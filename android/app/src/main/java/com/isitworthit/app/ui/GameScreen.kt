@@ -49,7 +49,7 @@ import kotlinx.coroutines.launch
 fun GameScreen(repository: Repository, id: Int, onBack: () -> Unit, openBundle: (Int) -> Unit, switchGame: (Int) -> Unit, openGame: (Int) -> Unit) {
     val (state, reload) = rememberLoadable(id) { repository.item(id) }
     // Responses from edits replace the loaded item until the next reload.
-    var edited by remember { mutableStateOf<Item?>(null) }
+    var edited by remember(LocalChanges.current) { mutableStateOf<Item?>(null) }
     val item = edited ?: (state as? Loadable.Ready)?.value
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -130,6 +130,7 @@ private fun GameDetails(
         ItemHeader(repository, item, onChanged)
         if (item.otherPlatforms.isNotEmpty()) PlatformSwitch(item, switchGame)
         if (item.kind == "game") StoreLinks(item)
+        if (item.kind == "game" && item.status != GameStatus.Wishlist) TimerButton(repository, item)
 
         if (value != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
