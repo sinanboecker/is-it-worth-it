@@ -49,6 +49,10 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
+      - name: Unit tests
+        working-directory: android
+        run: ./gradlew testDebugUnitTest
+
       - name: Build APK
         working-directory: android
         env:

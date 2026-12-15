@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -32,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import com.isitworthit.app.data.GameStatus
 import com.isitworthit.app.data.ItemSummary
 import com.isitworthit.app.data.Repository
+import com.isitworthit.app.data.combineGroup
+import com.isitworthit.app.data.groupSameGames
 import kotlinx.coroutines.delay
 
 // The sort keys the server accepts (GET /items?sort=); "-" means descending.
@@ -110,13 +114,19 @@ fun LibraryScreen(repository: Repository, padding: PaddingValues, openGame: (Int
                     )
                 }
             }
-            LoadableContent(state, onRetry = reload) { games ->
+            LoadableContent(state, onRetry = reload) { entries ->
+                // the same game on several platforms is one row
+                val groups = remember(entries) { groupSameGames(entries) }
+                val games = groups.map(::combineGroup)
+                val names = LocalCategoryNames.current
+                val platforms = games.map { it.id }.zip(groups).filter { it.second.size > 1 }
+                    .associate { (id, group) -> id to group.mapNotNull { names[it.categoryId] }.joinToString(", ") }
                 if (games.isEmpty()) {
                     Text("No games found.", modifier = Modifier.padding(16.dp))
                 }
                 LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
                     items(games, key = { it.id }) { game ->
-                        GameRow(game, onClick = { openGame(game.id) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                        GameRow(game, onClick = { openGame(game.id) }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp), platforms[game.id])
                         HorizontalDivider()
                     }
                 }
@@ -132,7 +142,7 @@ fun LibraryScreen(repository: Repository, padding: PaddingValues, openGame: (Int
 }
 
 @Composable
-fun GameRow(game: ItemSummary, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun GameRow(game: ItemSummary, onClick: () -> Unit, modifier: Modifier = Modifier, platforms: String? = null) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).then(modifier),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -151,12 +161,12 @@ fun GameRow(game: ItemSummary, onClick: () -> Unit, modifier: Modifier = Modifie
                 if (game.favorite) {
                     Icon(
                         Icons.Default.Favorite, contentDescription = "Favorite",
-                        tint = MaterialTheme.colorScheme.error, modifier = Modifier.padding(start = 2.dp),
+                        tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(14.dp),
                     )
                 }
             }
             Text(
-                listOfNotNull(game.status?.label, game.devices.firstOrNull()?.hardwareName).joinToString(" · "),
+                listOfNotNull(game.status?.label, platforms ?: game.devices.firstOrNull()?.hardwareName).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

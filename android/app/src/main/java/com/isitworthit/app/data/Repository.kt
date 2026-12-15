@@ -3,6 +3,7 @@ package com.isitworthit.app.data
 import java.io.IOException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -71,7 +72,11 @@ class Repository(val preferences: AppPreferences) {
     suspend fun journal() = api().journal()
     suspend fun gameBundles() = api().bundles().filter { it.isGameBundle }
     suspend fun bundle(id: Int) = api().bundle(id)
-    suspend fun categories() = api().categories()
+
+    /** The categories as last loaded, for showing their names anywhere in the app. */
+    val knownCategories = MutableStateFlow<List<Category>>(emptyList())
+    suspend fun categories() = api().categories().also { knownCategories.value = it }
+
     suspend fun stores() = api().stores()
     suspend fun rawgEnabled() = api().metadataStatus().rawg
     suspend fun searchRawg(q: String) = api().searchMetadata(q)

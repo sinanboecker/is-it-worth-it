@@ -41,6 +41,9 @@ import kotlin.coroutines.cancellation.CancellationException
 /** The saved server root, used to build image URLs. */
 val LocalServerUrl = compositionLocalOf<String?> { null }
 
+/** Category names by id. */
+val LocalCategoryNames = compositionLocalOf<Map<Int, String>> { emptyMap() }
+
 sealed interface Loadable<out T> {
     data object Loading : Loadable<Nothing>
     data class Error(val message: String) : Loadable<Nothing>

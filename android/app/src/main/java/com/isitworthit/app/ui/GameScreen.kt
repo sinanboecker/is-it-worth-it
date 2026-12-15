@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GameScreen(repository: Repository, id: Int, onBack: () -> Unit, openBundle: (Int) -> Unit) {
+fun GameScreen(repository: Repository, id: Int, onBack: () -> Unit, openBundle: (Int) -> Unit, switchGame: (Int) -> Unit) {
     val (state, reload) = rememberLoadable(id) { repository.item(id) }
     // Responses from edits replace the loaded item until the next reload.
     var edited by remember { mutableStateOf<Item?>(null) }
@@ -92,7 +92,7 @@ fun GameScreen(repository: Repository, id: Int, onBack: () -> Unit, openBundle: 
     ) { padding ->
         Box(Modifier.padding(padding)) {
             LoadableContent(state, onRetry = reload) {
-                GameDetails(repository, item!!, openBundle, onChanged = { edited = it })
+                GameDetails(repository, item!!, openBundle, switchGame, onChanged = { edited = it })
             }
         }
     }
@@ -112,7 +112,13 @@ fun GameScreen(repository: Repository, id: Int, onBack: () -> Unit, openBundle: 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun GameDetails(repository: Repository, item: Item, openBundle: (Int) -> Unit, onChanged: (Item) -> Unit) {
+private fun GameDetails(
+    repository: Repository,
+    item: Item,
+    openBundle: (Int) -> Unit,
+    switchGame: (Int) -> Unit,
+    onChanged: (Item) -> Unit,
+) {
     val value = item.value
 
     Column(
@@ -120,6 +126,7 @@ private fun GameDetails(repository: Repository, item: Item, openBundle: (Int) ->
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ItemHeader(repository, item, onChanged)
+        if (item.otherPlatforms.isNotEmpty()) PlatformSwitch(item, switchGame)
 
         if (value != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -134,6 +141,8 @@ private fun GameDetails(repository: Repository, item: Item, openBundle: (Int) ->
                 if (value.timesFinished > 0) Stat("Finished", "${value.timesFinished}×")
             }
         }
+
+        item.allPlatforms?.let { AllPlatformsCard(it) }
 
         if (item.kind == "game" && item.status != GameStatus.Wishlist) {
             DevicesSection(repository, item, onChanged)

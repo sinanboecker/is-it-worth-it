@@ -59,7 +59,13 @@ fun AppRoot(repository: Repository) {
     }
 
     val overlays = remember { Overlays() }
-    CompositionLocalProvider(LocalServerUrl provides serverUrl, LocalOverlays provides overlays) {
+    val categories by repository.knownCategories.collectAsState()
+    LaunchedEffect(serverUrl) { runCatching { repository.categories() } }
+    CompositionLocalProvider(
+        LocalServerUrl provides serverUrl,
+        LocalOverlays provides overlays,
+        LocalCategoryNames provides categories.associate { it.id to it.name },
+    ) {
         Scaffold(
             bottomBar = {
                 if (Tab.entries.any { it.route == currentRoute }) {
@@ -104,7 +110,9 @@ fun AppRoot(repository: Repository) {
                     })
                 }
                 composable("game/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) {
-                    GameScreen(repository, it.arguments!!.getInt("id"), onBack = { nav.popBackStack() }, openBundle = openBundle)
+                    GameScreen(repository, it.arguments!!.getInt("id"), onBack = { nav.popBackStack() }, openBundle = openBundle, switchGame = { id ->
+                        nav.navigate("game/$id") { popUpTo("game/{id}") { inclusive = true } }
+                    })
                 }
                 composable("bundles") {
                     BundlesScreen(repository, onBack = { nav.popBackStack() }, openBundle = openBundle)

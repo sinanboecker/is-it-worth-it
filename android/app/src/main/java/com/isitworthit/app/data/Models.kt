@@ -67,6 +67,11 @@ data class ItemSummary(
     val lastPlayedOn: String? = null,
     val coverPath: String? = null,
     val imagePath: String? = null,
+    val releaseDate: String? = null,
+    val targetPriceCents: Int? = null,
+    val rawgId: Int? = null,
+    val titleKey: String? = null,
+    val rawgTitleKey: String? = null,
     val copiesSummary: CopiesSummary = CopiesSummary(),
     val devices: List<PlayLink> = emptyList(),
     val value: ValueRead? = null,
@@ -106,6 +111,8 @@ data class Item(
     val sessions: List<PlaySession> = emptyList(),
     val unloggedHours: Double = 0.0,
     val worthItSince: String? = null,
+    val otherPlatforms: List<OtherPlatform> = emptyList(),
+    val allPlatforms: AllPlatforms? = null,
 ) {
     val image get() = imagePath ?: coverPath
 }
@@ -344,3 +351,20 @@ data class DlcSuggestion(
 /** Hours played on one day; they are part of the device's total. */
 @Serializable
 data class PlaySession(val id: Int, val playedOn: String, val hardwareId: Int, val hardwareName: String, val hours: Double)
+
+/** The same game in another category. */
+@Serializable
+data class OtherPlatform(val id: Int, val categoryId: Int, val categoryName: String, val status: GameStatus? = null, val hours: Double = 0.0)
+
+/** What a game cost and gave on all its platforms together. */
+@Serializable
+data class AllPlatforms(
+    val entries: Int,
+    val totalPaidCents: Int,
+    val netCostCents: Int,
+    val hours: Double,
+    val costPerHourCents: Int? = null,
+    val worthIt: Boolean,
+    val hoursToBreakEven: Double,
+    val timesFinished: Int,
+)

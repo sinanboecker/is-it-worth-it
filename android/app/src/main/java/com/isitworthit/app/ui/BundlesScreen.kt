@@ -239,7 +239,7 @@ private fun WorthIt(value: ValueRead) {
 
 /** Label/value pairs in a grid of [perRow] equal columns. */
 @Composable
-private fun Figures(vararg figures: Pair<String, String>, perRow: Int = figures.size) {
+fun Figures(vararg figures: Pair<String, String>, perRow: Int = figures.size) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         figures.toList().chunked(perRow).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

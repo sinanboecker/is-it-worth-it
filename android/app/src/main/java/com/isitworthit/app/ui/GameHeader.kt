@@ -3,17 +3,22 @@ package com.isitworthit.app.ui
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,13 +33,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.isitworthit.app.data.AllPlatforms
 import com.isitworthit.app.data.GameStatus
 import com.isitworthit.app.data.Item
 import com.isitworthit.app.data.RawgCandidate
 import com.isitworthit.app.data.Repository
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 /** Cover, name, status and rating of a game or device. */
 @Composable
@@ -57,7 +63,7 @@ fun ItemHeader(repository: Repository, item: Item, onChanged: (Item) -> Unit) {
                     Stars(item.rating) { rating -> actions.run { onChanged(repository.setRating(item.id, rating)) } }
                 }
             }
-            listOfNotNull(item.developer, item.releaseDate?.take(4)).takeIf { it.isNotEmpty() }?.let {
+            listOfNotNull(LocalCategoryNames.current[item.categoryId], item.developer, item.releaseDate?.take(4)).takeIf { it.isNotEmpty() }?.let {
                 Text(it.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
             }
         }
@@ -181,5 +187,39 @@ private fun pickRawg(overlays: Overlays, repository: Repository, item: Item, onC
         )
         pick?.let { Text("Selected: ${it.name}${it.released?.let { d -> " (${d.take(4)})" } ?: ""}") }
         RawgSuggestions(repository, name) { pick = it }
+    }
+}
+
+/** Switches between the entries of the same game on other platforms. */
+@Composable
+fun PlatformSwitch(item: Item, switchGame: (Int) -> Unit) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(selected = true, onClick = {}, label = { Text(LocalCategoryNames.current[item.categoryId] ?: "This platform") })
+        item.otherPlatforms.forEach { other ->
+            FilterChip(
+                selected = false,
+                onClick = { switchGame(other.id) },
+                label = { Text(if (other.hours > 0) "${other.categoryName} · ${hours(other.hours)}" else other.categoryName) },
+            )
+        }
+    }
+}
+
+/** What all platforms of a game cost and gave together. */
+@Composable
+fun AllPlatformsCard(all: AllPlatforms) {
+    ElevatedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("All platforms", style = MaterialTheme.typography.titleMedium)
+            Figures(
+                "Total paid" to money(all.totalPaidCents),
+                "Net cost" to money(all.netCostCents),
+                "Hours" to hours(all.hours),
+                "Per hour" to perHour(all.costPerHourCents),
+                "Break even" to if (all.worthIt) "Worth it" else "${hours(all.hoursToBreakEven)} to go",
+                "Finished" to "${all.timesFinished}×",
+                perRow = 3,
+            )
+        }
     }
 }
