@@ -19,7 +19,7 @@ private val splitModes = splitOptions("By standalone prices")
 
 /** The settings kept on the server: they apply to the web UI too. */
 @Composable
-fun ServerSettings(repository: Repository, openData: () -> Unit) {
+fun ServerSettings(repository: Repository, openData: () -> Unit, openChangelog: () -> Unit) {
     val overlays = LocalOverlays.current
     val actions = rememberActions()
     val (config, reloadConfig) = rememberLoadable { repository.serverConfig() }
@@ -65,6 +65,7 @@ fun ServerSettings(repository: Repository, openData: () -> Unit) {
             }
         }
         Section("Data", "Open", onAction = openData) { Hint("Back up everything to a file, restore a backup, or import spreadsheets.") }
+        Section("About", "Changelog", onAction = openChangelog) { Hint("What's new in each version.") }
         (config as? Loadable.Error)?.let { Hint("Server settings: ${it.message}") }
     }
 }

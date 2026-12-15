@@ -5,6 +5,25 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
+// The version of the repository, unless the build passes one (the Android workflow does).
+val repositoryVersion = Regex("(?m)^version = \"(.+)\"").find(file("../../backend/pyproject.toml").readText())!!.groupValues[1]
+
+/** Puts the changelog of the web UI into the app. */
+abstract class CopyChangelog : DefaultTask() {
+    @get:InputFile
+    abstract val changelog: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val assets: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        changelog.get().asFile.copyTo(assets.file("CHANGELOG.md").get().asFile, overwrite = true)
+    }
+}
+val copyChangelog by tasks.registering(CopyChangelog::class) { changelog.set(file("../../frontend/CHANGELOG.md")) }
+androidComponents.onVariants { it.sources.assets?.addGeneratedSourceDirectory(copyChangelog, CopyChangelog::assets) }
+
 android {
     namespace = "com.isitworthit.app"
     compileSdk = 34
@@ -14,7 +33,7 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 1
-        versionName = (project.findProperty("versionName") as String?) ?: "0.2.12"
+        versionName = (project.findProperty("versionName") as String?) ?: repositoryVersion
     }
 
     // Release signing key from the environment (GitHub Actions secrets, see README). Without it, release

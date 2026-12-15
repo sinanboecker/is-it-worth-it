@@ -124,10 +124,11 @@ fun AppRoot(repository: Repository) {
                 composable("settings") {
                     Page("Settings", onBack = { nav.popBackStack() }) {
                         SettingsScreen(repository, onSaved = { openTab(Tab.Dashboard) }) {
-                            ServerSettings(repository, openData = { nav.navigate("data") })
+                            ServerSettings(repository, openData = { nav.navigate("data") }, openChangelog = { nav.navigate("changelog") })
                         }
                     }
                 }
+                composable("changelog") { ChangelogScreen(onBack = { nav.popBackStack() }) }
                 composable("data") { DataScreen(repository, onBack = { nav.popBackStack() }) }
                 composable("game/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) {
                     GameScreen(repository, it.arguments!!.getInt("id"), onBack = { nav.popBackStack() }, openBundle = openBundle, switchGame = { id ->
@@ -143,5 +144,6 @@ fun AppRoot(repository: Repository) {
             }
         }
         OverlayHost(overlays)
+        WhatsNewDialog(repository)
     }
 }

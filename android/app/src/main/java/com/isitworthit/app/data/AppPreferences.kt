@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.map
 private val Context.dataStore by preferencesDataStore(name = "settings")
 private val SERVER_URL = stringPreferencesKey("server_url")
 private val THEME = stringPreferencesKey("theme")
+private val LAST_SEEN_VERSION = stringPreferencesKey("last_seen_version")
 private val UP_NEXT = stringPreferencesKey("up_next")
 
 enum class ThemeMode(val label: String) { System("System"), Light("Light"), Dark("Dark") }
@@ -26,6 +27,13 @@ class AppPreferences(private val context: Context) {
 
     suspend fun setUpNext(order: UpNextOrder) {
         context.dataStore.edit { it[UP_NEXT] = order.name }
+    }
+
+    /** The version whose changes were shown last; null on the first start. */
+    val lastSeenVersion: Flow<String?> = context.dataStore.data.map { it[LAST_SEEN_VERSION] }
+
+    suspend fun setLastSeenVersion(version: String) {
+        context.dataStore.edit { it[LAST_SEEN_VERSION] = version }
     }
 
     suspend fun setServerUrl(url: String) {
