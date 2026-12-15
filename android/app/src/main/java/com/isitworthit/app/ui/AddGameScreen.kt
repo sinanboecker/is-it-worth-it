@@ -18,20 +18,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -42,7 +35,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,7 +49,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -68,23 +59,15 @@ import com.isitworthit.app.data.ItemCreate
 import com.isitworthit.app.data.RawgCandidate
 import com.isitworthit.app.data.Repository
 import com.isitworthit.app.data.errorMessage
+import java.time.LocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 /** What the add form needs from the server before it can be shown. */
 private class AddGameOptions(val categories: List<Category>, val stores: List<String>, val rawg: Boolean)
 
 /** Statuses for a game that was bought; a game that wasn't bought goes to the wishlist. */
 private val boughtStatuses = GameStatus.entries - GameStatus.Wishlist
-
-/** `12,99` or `12.99` → 1299 cents; null for anything that isn't a non-negative amount. */
-fun parseCents(input: String): Int? = input.trim().replace(',', '.').toBigDecimalOrNull()
-    ?.takeIf { it.signum() >= 0 }
-    ?.let { it.multiply(BigDecimal(100)).toInt() }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -235,7 +218,7 @@ private fun AddGameForm(repository: Repository, options: AddGameOptions, onAdded
 
 /** Up to four RAWG matches for the typed name, searched after a short pause in typing. */
 @Composable
-private fun RawgSuggestions(repository: Repository, name: String, onPick: (RawgCandidate) -> Unit) {
+fun RawgSuggestions(repository: Repository, name: String, onPick: (RawgCandidate) -> Unit) {
     var results by remember { mutableStateOf<List<RawgCandidate>>(emptyList()) }
     LaunchedEffect(name) {
         if (name.trim().length < 2) {
@@ -277,95 +260,5 @@ private fun RawgSuggestions(repository: Repository, name: String, onPick: (RawgC
                 }
             }
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun Dropdown(label: String, value: String, options: List<String>, onPick: (Int) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(expanded = open, onExpandedChange = { open = it }) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(label) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = open) },
-            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
-        )
-        ExposedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            options.forEachIndexed { index, option ->
-                DropdownMenuItem(text = { Text(option) }, onClick = { onPick(index); open = false })
-            }
-        }
-    }
-}
-
-/** A free-text store with the stores already used as suggestions. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun StoreField(value: String, stores: List<String>, onChange: (String) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    val matches = stores.filter { it.contains(value.trim(), ignoreCase = true) && !it.equals(value.trim(), ignoreCase = true) }
-    ExposedDropdownMenuBox(expanded = open && matches.isNotEmpty(), onExpandedChange = { open = it }) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = { onChange(it); open = true },
-            label = { Text("Store (optional)") },
-            singleLine = true,
-            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable).fillMaxWidth(),
-        )
-        ExposedDropdownMenu(expanded = open && matches.isNotEmpty(), onDismissRequest = { open = false }) {
-            matches.take(8).forEach { s ->
-                DropdownMenuItem(text = { Text(s) }, onClick = { onChange(s); open = false })
-            }
-        }
-    }
-}
-
-@Composable
-private fun MoneyField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(label) },
-        suffix = { Text("€") },
-        singleLine = true,
-        isError = value.isNotBlank() && parseCents(value) == null,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = modifier,
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun DateField(label: String, iso: String, onChange: (String) -> Unit, modifier: Modifier) {
-    var open by remember { mutableStateOf(false) }
-    Box(modifier) {
-        OutlinedTextField(
-            value = date(iso),
-            onValueChange = {},
-            readOnly = true,
-            label = { Text(label) },
-            trailingIcon = { Icon(Icons.Default.CalendarMonth, contentDescription = null) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        // The read-only field swallows taps; this layer opens the picker instead.
-        Box(Modifier.matchParentSize().clickable { open = true })
-    }
-    if (open) {
-        val picker = rememberDatePickerState(
-            initialSelectedDateMillis = LocalDate.parse(iso).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-        )
-        DatePickerDialog(
-            onDismissRequest = { open = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    picker.selectedDateMillis?.let { onChange(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString()) }
-                    open = false
-                }) { Text("OK") }
-            },
-            dismissButton = { TextButton(onClick = { open = false }) { Text("Cancel") } },
-        ) { DatePicker(picker) }
     }
 }

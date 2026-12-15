@@ -3,10 +3,15 @@ package com.isitworthit.app.data
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.HttpException
 import java.io.IOException
 
@@ -37,7 +42,16 @@ class Repository(val preferences: AppPreferences) {
     suspend fun games(q: String?, status: GameStatus?, sort: String) =
         api().items(q = q?.ifBlank { null }, status = status?.key, sort = sort)
     suspend fun item(id: Int) = api().item(id)
-    suspend fun setStatus(id: Int, status: GameStatus) = api().updateStatus(id, StatusUpdate(status))
+    suspend fun updateItem(id: Int, body: JsonObject) = api().updateItem(id, body)
+    suspend fun setStatus(id: Int, status: GameStatus) = updateItem(id, buildJsonObject { put("status", status.key) })
+    suspend fun setRating(id: Int, rating: Double?) = updateItem(id, buildJsonObject { put("rating", rating) })
+    suspend fun setFavorite(id: Int, favorite: Boolean) = updateItem(id, buildJsonObject { put("favorite", favorite) })
+    suspend fun deleteItem(id: Int) = api().deleteItem(id)
+    suspend fun applyRawg(id: Int, rawgId: Int) = api().applyMetadata(id, ApplyMetadata(rawgId))
+    suspend fun removeRawg(id: Int) = api().removeMetadata(id)
+    suspend fun uploadImage(id: Int, image: ByteArray) =
+        api().uploadImage(id, MultipartBody.Part.createFormData("file", "image", image.toRequestBody()))
+    suspend fun removeImage(id: Int) = api().removeImage(id)
     suspend fun addHours(id: Int, body: HoursAdd) = api().addHours(id, body)
     suspend fun hardware() = api().hardware()
     suspend fun journal() = api().journal()

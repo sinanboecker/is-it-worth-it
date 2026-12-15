@@ -5,13 +5,17 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
 import kotlinx.serialization.json.JsonObject
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 import java.util.concurrent.TimeUnit
@@ -38,7 +42,20 @@ interface Api {
     suspend fun item(@Path("id") id: Int): Item
 
     @PATCH("items/{id}")
-    suspend fun updateStatus(@Path("id") id: Int, @Body body: StatusUpdate): Item
+    suspend fun updateItem(@Path("id") id: Int, @Body body: JsonObject): Item
+
+    @DELETE("items/{id}")
+    suspend fun deleteItem(@Path("id") id: Int)
+
+    @DELETE("items/{id}/metadata")
+    suspend fun removeMetadata(@Path("id") id: Int): Item
+
+    @Multipart
+    @POST("items/{id}/image")
+    suspend fun uploadImage(@Path("id") id: Int, @Part file: MultipartBody.Part): Item
+
+    @DELETE("items/{id}/image")
+    suspend fun removeImage(@Path("id") id: Int): Item
 
     @POST("items/{id}/hours")
     suspend fun addHours(@Path("id") id: Int, @Body body: HoursAdd): HoursResult

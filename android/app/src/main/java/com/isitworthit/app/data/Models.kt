@@ -92,6 +92,11 @@ data class Item(
     val summary: String? = null,
     val genres: String? = null,
     val developer: String? = null,
+    val targetPriceCents: Int? = null,
+    val rawgId: Int? = null,
+    val rawgSlug: String? = null,
+    val steamAppId: Int? = null,
+    val ggdealsSlug: String? = null,
     val copies: List<Copy> = emptyList(),
 ) {
     val image get() = imagePath ?: coverPath
@@ -118,9 +123,6 @@ data class HoursAdd(val hours: Double, val hardwareId: Int? = null, val playedOn
 
 @Serializable
 data class HoursResult(val item: Item, val suggestedStatus: GameStatus? = null)
-
-@Serializable
-data class StatusUpdate(val status: GameStatus)
 
 @Serializable
 data class Totals(

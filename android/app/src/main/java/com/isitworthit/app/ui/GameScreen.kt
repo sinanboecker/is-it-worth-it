@@ -16,15 +16,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreTime
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
@@ -46,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import com.isitworthit.app.data.GameStatus
 import com.isitworthit.app.data.Item
 import com.isitworthit.app.data.Repository
-import com.isitworthit.app.data.errorMessage
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,6 +56,7 @@ fun GameScreen(repository: Repository, id: Int, onBack: () -> Unit, openBundle: 
     val item = edited ?: (state as? Loadable.Ready)?.value
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val actions = rememberActions()
     var logging by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -66,6 +65,20 @@ fun GameScreen(repository: Repository, id: Int, onBack: () -> Unit, openBundle: 
                 title = { Text(item?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                },
+                actions = {
+                    if (item != null) {
+                        if (item.kind == "game") {
+                            IconButton(onClick = { actions.run { edited = repository.setFavorite(id, !item.favorite) } }) {
+                                Icon(
+                                    if (item.favorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                    contentDescription = if (item.favorite) "Remove from favorites" else "Add to favorites",
+                                    tint = if (item.favorite) MaterialTheme.colorScheme.error else LocalContentColor.current,
+                                )
+                            }
+                        }
+                        ItemMenu(repository, item, onChanged = { edited = it }, onDeleted = onBack)
+                    }
                 },
             )
         },
@@ -82,13 +95,7 @@ fun GameScreen(repository: Repository, id: Int, onBack: () -> Unit, openBundle: 
     ) { padding ->
         Box(Modifier.padding(padding)) {
             LoadableContent(state, onRetry = reload) {
-                GameDetails(item!!, openBundle, onStatus = { status ->
-                    scope.launch {
-                        runCatching { repository.setStatus(id, status) }
-                            .onSuccess { edited = it }
-                            .onFailure { snackbar.showSnackbar(errorMessage(it)) }
-                    }
-                })
+                GameDetails(repository, item!!, openBundle, onChanged = { edited = it })
             }
         }
     }
@@ -108,38 +115,14 @@ fun GameScreen(repository: Repository, id: Int, onBack: () -> Unit, openBundle: 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun GameDetails(item: Item, openBundle: (Int) -> Unit, onStatus: (GameStatus) -> Unit) {
-    var statusMenu by remember { mutableStateOf(false) }
+private fun GameDetails(repository: Repository, item: Item, openBundle: (Int) -> Unit, onChanged: (Item) -> Unit) {
     val value = item.value
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Cover(item.image, item.name, 120.dp)
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(item.name, style = MaterialTheme.typography.titleLarge)
-                if (item.kind == "game") {
-                    Box {
-                        AssistChip(
-                            onClick = { statusMenu = true },
-                            label = { Text(item.status?.label ?: "No status") },
-                            trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
-                        )
-                        DropdownMenu(expanded = statusMenu, onDismissRequest = { statusMenu = false }) {
-                            GameStatus.entries.forEach { s ->
-                                DropdownMenuItem(text = { Text(s.label) }, onClick = { statusMenu = false; onStatus(s) })
-                            }
-                        }
-                    }
-                }
-                item.rating?.let { Text("★ ${"%.1f".format(it)} / 5", style = MaterialTheme.typography.bodyMedium) }
-                listOfNotNull(item.developer, item.releaseDate?.take(4)).takeIf { it.isNotEmpty() }?.let {
-                    Text(it.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
+        ItemHeader(repository, item, onChanged)
 
         if (value != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

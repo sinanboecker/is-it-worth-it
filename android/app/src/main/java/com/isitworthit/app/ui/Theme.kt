@@ -33,6 +33,8 @@ val NotYetOrange: Color
     @Composable @ReadOnlyComposable
     get() = if (LocalDarkTheme.current) Color(0xFFFFA94D) else Color(0xFFE8590C)
 
+val StarYellow = Color(0xFFF59F00)
+
 @Composable
 fun AppTheme(mode: ThemeMode, content: @Composable () -> Unit) {
     val dark = when (mode) {

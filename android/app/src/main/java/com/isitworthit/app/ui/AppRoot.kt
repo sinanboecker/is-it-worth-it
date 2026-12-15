@@ -58,7 +58,8 @@ fun AppRoot(repository: Repository) {
         restoreState = true
     }
 
-    CompositionLocalProvider(LocalServerUrl provides serverUrl) {
+    val overlays = remember { Overlays() }
+    CompositionLocalProvider(LocalServerUrl provides serverUrl, LocalOverlays provides overlays) {
         Scaffold(
             bottomBar = {
                 if (Tab.entries.any { it.route == currentRoute }) {
@@ -113,5 +114,6 @@ fun AppRoot(repository: Repository) {
                 }
             }
         }
+        OverlayHost(overlays)
     }
 }
