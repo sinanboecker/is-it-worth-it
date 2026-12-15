@@ -1,6 +1,8 @@
 package com.isitworthit.app.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
@@ -10,9 +12,11 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -23,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -39,6 +44,16 @@ private enum class Tab(val route: String, val label: String, val icon: ImageVect
     Library("library", "Library", Icons.AutoMirrored.Filled.List),
     Journal("journal", "Journal", Icons.AutoMirrored.Filled.MenuBook),
     More("more", "More", Icons.Default.Menu),
+}
+
+@Composable
+private fun OfflineBanner() {
+    Surface(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.secondaryContainer) {
+        Text(
+            "Offline: showing saved data", Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.labelMedium,
+        )
+    }
 }
 
 private class SavedServer(val url: String?)
@@ -64,15 +79,21 @@ fun AppRoot(repository: Repository) {
 
     val overlays = remember { Overlays() }
     val categories by repository.knownCategories.collectAsState()
-    LaunchedEffect(serverUrl) { runCatching { repository.categories() } }
+    LaunchedEffect(serverUrl) {
+        runCatching { repository.categories() }
+        repository.loadForOffline()
+    }
+    val offline by repository.offline.collectAsState()
     CompositionLocalProvider(
         LocalServerUrl provides serverUrl,
         LocalOverlays provides overlays,
+        LocalOffline provides offline,
         LocalCategoryNames provides categories.associate { it.id to it.name },
     ) {
         Scaffold(
             bottomBar = {
-                if (Tab.entries.any { it.route == currentRoute }) {
+                if (Tab.entries.any { it.route == currentRoute }) Column {
+                    if (offline) OfflineBanner()
                     NavigationBar {
                         Tab.entries.forEach { tab ->
                             NavigationBarItem(

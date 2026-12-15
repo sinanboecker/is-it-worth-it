@@ -152,6 +152,7 @@ fun BundleScreen(repository: Repository, id: Int, onBack: () -> Unit, openGame: 
                 title = { Text(bundle?.name ?: "Bundle", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
                 actions = {
+                    OfflineSign()
                     if (bundle != null) {
                         IconButton(onClick = {
                             actions.run { editBundle(overlays, repository, bundle, onSaved = { reload() }, onDeleted = onBack) }

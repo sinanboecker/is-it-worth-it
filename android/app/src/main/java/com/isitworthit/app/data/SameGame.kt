@@ -61,3 +61,28 @@ fun combineGroup(group: List<ItemSummary>): ItemSummary {
         ),
     )
 }
+
+/** What `GET /items` does with these filters, for searching the saved library while offline. */
+fun filterGames(
+    games: List<ItemSummary>, q: String?, status: GameStatus?, sort: String, category: Int?, year: Int?, favorite: Boolean,
+): List<ItemSummary> {
+    val found = games.filter { game ->
+        (q.isNullOrBlank() || game.name.contains(q.trim(), ignoreCase = true)) &&
+            (status == null || game.status == status) &&
+            (category == null || game.categoryId == category) &&
+            (year == null || game.copiesSummary.firstBoughtOn?.startsWith("$year") == true) &&
+            (!favorite || game.favorite)
+    }
+    val key: (ItemSummary) -> Comparable<*>? = when (sort.removePrefix("-")) {
+        "last_played" -> { game -> game.lastPlayedOn }
+        "hours" -> { game -> game.value?.hours }
+        "cost_per_hour" -> { game -> game.value?.costPerHourCents }
+        "rating" -> { game -> game.rating }
+        "first_bought" -> { game -> game.copiesSummary.firstBoughtOn }
+        else -> return found.sortedBy { it.name.lowercase() }
+    }
+    // games without a value come last in both directions
+    val (with, without) = found.partition { key(it) != null }
+    val sorted = with.sortedWith { a, b -> compareValues(key(a) as Comparable<Any>?, key(b) as Comparable<Any>?) }
+    return (if (sort.startsWith("-")) sorted.reversed() else sorted) + without
+}

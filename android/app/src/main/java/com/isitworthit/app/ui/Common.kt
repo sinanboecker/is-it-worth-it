@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -54,6 +55,17 @@ val LocalServerUrl = compositionLocalOf<String?> { null }
 
 /** Category names by id. */
 val LocalCategoryNames = compositionLocalOf<Map<Int, String>> { emptyMap() }
+
+/** True while the server can't be reached and saved data is shown. */
+val LocalOffline = compositionLocalOf { false }
+
+/** A sign in the title bar that the page shows saved data. */
+@Composable
+fun OfflineSign() {
+    if (LocalOffline.current) {
+        Icon(Icons.Default.CloudOff, contentDescription = "Offline: saved data", Modifier.padding(horizontal = 8.dp))
+    }
+}
 
 sealed interface Loadable<out T> {
     data object Loading : Loadable<Nothing>
@@ -117,7 +129,7 @@ fun Page(
                 navigationIcon = {
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
                 },
-                actions = actions,
+                actions = { OfflineSign(); actions() },
             )
         },
         floatingActionButton = floatingActionButton,

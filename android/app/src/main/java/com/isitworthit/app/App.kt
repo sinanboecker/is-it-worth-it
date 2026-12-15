@@ -5,5 +5,5 @@ import com.isitworthit.app.data.Repository
 import com.isitworthit.app.data.AppPreferences
 
 class App : Application() {
-    val repository by lazy { Repository(AppPreferences(this)) }
+    val repository by lazy { Repository(AppPreferences(this), cacheDir) }
 }

@@ -290,13 +290,14 @@ interface Api {
             namingStrategy = JsonNamingStrategy.SnakeCase
         }
 
-        private val client = OkHttpClient.Builder()
+        fun client(cache: OfflineCache? = null): OkHttpClient = OkHttpClient.Builder()
             .connectTimeout(5, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS) // an import or a RAWG lookup takes a while
+            .apply { cache?.install(this) }
             .build()
 
         /** [serverUrl] is the normalized server root, e.g. `http://192.168.1.10:8820`. */
-        fun create(serverUrl: String): Api = Retrofit.Builder()
+        fun create(serverUrl: String, client: OkHttpClient): Api = Retrofit.Builder()
             .baseUrl("$serverUrl/api/v1/")
             .client(client)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))

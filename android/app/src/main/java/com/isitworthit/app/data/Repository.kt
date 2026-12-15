@@ -1,11 +1,13 @@
 package com.isitworthit.app.data
 
+import java.io.File
 import java.io.IOException
 import java.io.OutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
@@ -48,13 +50,16 @@ data class Stats(
 
 class NoServerException : Exception("No server set. Add its address in Settings.")
 
-class Repository(val preferences: AppPreferences) {
+class Repository(val preferences: AppPreferences, cacheDir: File) {
+    private val cache = OfflineCache(File(cacheDir, "answers"))
+    private val client = Api.client(cache)
+    val offline: StateFlow<Boolean> = cache.offline
     private var cached: Pair<String, Api>? = null
 
     private suspend fun api(): Api {
         val url = preferences.serverUrl.first() ?: throw NoServerException()
         cached?.let { (cachedUrl, api) -> if (cachedUrl == url) return api }
-        return Api.create(url).also { cached = url to it }
+        return Api.create(url, client).also { cached = url to it }
     }
 
     suspend fun nowPlaying(upNext: UpNextOrder = UpNextOrder.Oldest) = api().nowPlaying(upNext.key)
@@ -66,10 +71,24 @@ class Repository(val preferences: AppPreferences) {
         category: Int? = null,
         year: Int? = null,
         favorite: Boolean = false,
-    ) = api().items(
-        q = q?.ifBlank { null }, status = status?.key, sort = sort,
-        category = category, year = year, favorite = true.takeIf { favorite },
-    )
+    ): List<ItemSummary> = try {
+        api().items(
+            q = q?.ifBlank { null }, status = status?.key, sort = sort,
+            category = category, year = year, favorite = true.takeIf { favorite },
+        )
+    } catch (e: OfflineException) {
+        // not this search, but maybe the whole library has been loaded before
+        filterGames(api().items(), q, status, sort, category, year, favorite)
+    }
+
+    /** Loads what the tabs show ahead, so they work offline without having been opened. */
+    suspend fun loadForOffline() {
+        val now = runCatching { nowPlaying(preferences.upNext.first()) }.getOrNull()
+        listOf<suspend () -> Any>(
+            { games() }, { journal() }, { gameBundles() }, { hardware() }, { hardwareStats() }, { stores() }, { years() }, { played() },
+        ).forEach { runCatching { it() } }
+        now?.playing?.forEach { runCatching { item(it.item.id) } }
+    }
     suspend fun totals(category: Int?, year: Int?) = api().summary(category, year)
 
     /** The years games were bought in, newest first. */
@@ -216,7 +235,7 @@ class Repository(val preferences: AppPreferences) {
 
     /** Checks [url] without saving it; returns null on success or an error message. */
     suspend fun testConnection(url: String): String? = try {
-        Api.create(normalizeServerUrl(url)).health()
+        Api.create(normalizeServerUrl(url), Api.client()).health()
         null
     } catch (e: Exception) {
         errorMessage(e)
@@ -228,6 +247,7 @@ fun errorMessage(e: Throwable): String = when (e) {
     is HttpException -> serverDetail(e) ?: "Server error ${e.code()}"
     is NoServerException -> e.message!!
     is IllegalArgumentException -> "That doesn't look like a server address."
+    is OfflineException -> e.message!!
     is IOException -> "Can't reach the server (${e.message ?: e.javaClass.simpleName})."
     else -> e.message ?: e.javaClass.simpleName
 }

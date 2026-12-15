@@ -64,6 +64,7 @@ fun GameScreen(repository: Repository, id: Int, onBack: () -> Unit, openBundle: 
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
                 },
                 actions = {
+                    OfflineSign()
                     if (item != null) {
                         if (item.kind == "game") {
                             IconButton(onClick = { actions.run { edited = repository.setFavorite(id, !item.favorite) } }) {
