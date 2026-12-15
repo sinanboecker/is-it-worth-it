@@ -38,7 +38,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(repository: Repository, onSaved: () -> Unit) {
+fun SettingsScreen(repository: Repository, onSaved: () -> Unit, more: @Composable () -> Unit = {}) {
     val scope = rememberCoroutineScope()
     var url by rememberSaveable { mutableStateOf("") }
     var result by rememberSaveable { mutableStateOf<String?>(null) }
@@ -104,6 +104,7 @@ fun SettingsScreen(repository: Repository, onSaved: () -> Unit) {
                 ) { Text(mode.label) }
             }
         }
+        more()
         Text(
             "App version ${BuildConfig.VERSION_NAME}",
             style = MaterialTheme.typography.bodySmall,

@@ -242,6 +242,21 @@ interface Api {
     @DELETE("camera/gear/{id}")
     suspend fun deleteCameraGear(@Path("id") id: Int)
 
+    @POST("categories")
+    suspend fun addCategory(@Body body: JsonObject): Category
+
+    @PATCH("categories/{id}")
+    suspend fun updateCategory(@Path("id") id: Int, @Body body: JsonObject): Category
+
+    @DELETE("categories/{id}")
+    suspend fun deleteCategory(@Path("id") id: Int)
+
+    @GET("settings")
+    suspend fun settings(): ServerConfig
+
+    @PUT("settings")
+    suspend fun updateSettings(@Body body: JsonObject): ServerConfig
+
     @GET("journal")
     suspend fun journal(): Journal
 

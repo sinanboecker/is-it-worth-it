@@ -123,7 +123,7 @@ fun AppRoot(repository: Repository) {
                 composable("camera") { CameraScreen(repository, onBack = { nav.popBackStack() }) }
                 composable("settings") {
                     Page("Settings", onBack = { nav.popBackStack() }) {
-                        SettingsScreen(repository, onSaved = { openTab(Tab.Dashboard) })
+                        SettingsScreen(repository, onSaved = { openTab(Tab.Dashboard) }) { ServerSettings(repository) }
                     }
                 }
                 composable("game/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) {

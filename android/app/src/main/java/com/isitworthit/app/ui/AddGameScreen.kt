@@ -91,7 +91,7 @@ fun AddGameScreen(repository: Repository, wishlist: Boolean, onClose: () -> Unit
         Box(Modifier.padding(padding)) {
             LoadableContent(state, onRetry = reload) { options ->
                 if (options.categories.isEmpty()) {
-                    Text("Add a platform category in the web UI first.", Modifier.padding(16.dp))
+                    Text("Add a platform category first, under More → Settings.", Modifier.padding(16.dp))
                 } else {
                     AddGameForm(repository, options, wishlist, onAdded)
                 }

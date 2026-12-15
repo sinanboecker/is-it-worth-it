@@ -122,7 +122,16 @@ data class Item(
 }
 
 @Serializable
-data class Category(val id: Int, val name: String, val type: String = "platform", val defaultDeviceId: Int? = null)
+data class Category(
+    val id: Int,
+    val name: String,
+    val type: String = "platform",
+    val defaultDeviceId: Int? = null,
+    /** Cents per hour from which something is worth it; null uses the server's setting. */
+    val breakEvenCph: Int? = null,
+    val sortOrder: Int = 0,
+    val icon: String? = null,
+)
 
 @Serializable
 data class BreakEven(val hours: Double, val targetHours: Double, val hoursLeft: Double, val progress: Double)
@@ -534,3 +543,7 @@ data class CameraGear(
     val sold: Boolean = false,
     val netCostCents: Int = 0,
 )
+
+/** The settings kept on the server, for the web UI and the app alike. */
+@Serializable
+data class ServerConfig(val breakEvenCph: Int = 300, val bundleSplitMode: String = "proportional", val ggdealsRegion: String = "de")

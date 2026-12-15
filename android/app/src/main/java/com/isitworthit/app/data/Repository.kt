@@ -133,6 +133,16 @@ class Repository(val preferences: AppPreferences) {
     val knownCategories = MutableStateFlow<List<Category>>(emptyList())
     suspend fun categories() = api().categories().also { knownCategories.value = it }
 
+    suspend fun saveCategory(id: Int?, body: JsonObject) {
+        if (id == null) api().addCategory(body) else api().updateCategory(id, body)
+        categories()
+    }
+    suspend fun deleteCategory(id: Int) {
+        api().deleteCategory(id)
+        categories()
+    }
+    suspend fun serverConfig() = api().settings()
+    suspend fun updateServerConfig(body: JsonObject) = api().updateSettings(body)
     suspend fun stores() = api().stores()
     suspend fun rawgEnabled() = api().metadataStatus().rawg
     suspend fun searchRawg(q: String) = api().searchMetadata(q)
