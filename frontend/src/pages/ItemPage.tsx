@@ -230,6 +230,7 @@ function ItemView({ item }: { item: ItemRead }) {
         </Group>
       </Group>
 
+      <AllPlatformsCard item={item} />
       {isGame && !wishlist && (
         <Group>
           <StatusSelect
@@ -241,7 +242,6 @@ function ItemView({ item }: { item: ItemRead }) {
       )}
 
       <ValueTiles item={item} />
-      <AllPlatformsCard item={item} />
       {isGame && (item.rawg_id || item.summary) && <AboutSection game={item} onChangeMatch={() => setModal("metadata")} />}
 
       {wishlist ? (

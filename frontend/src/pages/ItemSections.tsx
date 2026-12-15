@@ -24,7 +24,7 @@ import { Link } from "react-router-dom";
 import { api, unwrap } from "@/api/client";
 import { useApiMutation, useCategories } from "@/api/queries";
 import type { CompletionRead, CopyRead, DlcRead, ItemRead, PlayLinkIn, PlaySession } from "@/api/types";
-import { confirmDelete, Empty, Figure, StatTile } from "@/components/common";
+import { confirmDelete, Empty, StatTile } from "@/components/common";
 import { useCategoryLookup } from "@/lib/categories";
 import { DateField, DeviceSelect, HoursInput, MoneyInput } from "@/components/inputs";
 import { EditBundleModal } from "@/components/Bundles";
@@ -609,21 +609,33 @@ export function AllPlatformsCard({ item }: { item: ItemRead }) {
   const all = item.all_platforms;
   if (!all) return null;
   const platforms = categories.names([item.category_id, ...item.other_platforms.map((o) => o.category_id)]);
+  const figures = [
+    ["Total paid", euros(all.total_paid_cents)],
+    ["Net cost", euros(all.net_cost_cents)],
+    ["Hours", hours(all.hours)],
+    ["Cost per hour", perHour(all.cost_per_hour_cents)],
+    ["Worth it?", all.worth_it ? "Yes ✔" : `${hours(all.hours_to_break_even)} left`],
+    ["Finished", `${all.times_finished}×`],
+  ];
   return (
-    <Card withBorder padding="md" bg="var(--mantine-color-default-hover)">
-      <Group justify="space-between" mb="sm">
-        <Title order={4}>All platforms</Title>
-        <Text size="sm" c="dimmed">
-          {platforms}
+    <Card withBorder px="sm" py="xs" bg="var(--mantine-color-default-hover)">
+      <Group gap="xs" mb={6}>
+        <Title order={6}>All platforms</Title>
+        <Text size="xs" c="dimmed">
+          {platforms} · {all.entries} owned
         </Text>
       </Group>
-      <SimpleGrid cols={{ base: 2, sm: 3, lg: 6 }}>
-        <Figure label="Total paid" value={euros(all.total_paid_cents)} hint={`${all.entries} owned`} />
-        <Figure label="Net cost" value={euros(all.net_cost_cents)} />
-        <Figure label="Hours" value={hours(all.hours)} />
-        <Figure label="Cost per hour" value={perHour(all.cost_per_hour_cents)} />
-        <Figure label="Worth it?" value={all.worth_it ? "Yes ✔" : `${hours(all.hours_to_break_even)} left`} />
-        <Figure label="Finished" value={`${all.times_finished}×`} />
+      <SimpleGrid cols={{ base: 3, sm: 6 }} spacing="xs" verticalSpacing={6}>
+        {figures.map(([label, value]) => (
+          <div key={label}>
+            <Text size="xs" c="dimmed">
+              {label}
+            </Text>
+            <Text size="sm" fw={600}>
+              {value}
+            </Text>
+          </div>
+        ))}
       </SimpleGrid>
     </Card>
   );
