@@ -150,7 +150,7 @@ fun AppRoot(repository: Repository, requests: MutableStateFlow<AppRequest?>) {
                 composable("camera") { CameraScreen(repository, onBack = { nav.popBackStack() }) }
                 composable("settings") {
                     Page("Settings", onBack = { nav.popBackStack() }) {
-                        SettingsScreen(repository, onSaved = { openTab(Tab.Dashboard) }) {
+                        SettingsScreen(repository, onSaved = { nav.popBackStack(Tab.Dashboard.route, inclusive = false) }) {
                             ServerSettings(repository, openData = { nav.navigate("data") }, openChangelog = { nav.navigate("changelog") })
                         }
                     }

@@ -224,7 +224,7 @@ private fun BundlesLink(totals: BundleTotals, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text("Bundles", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "${totals.count} game bundles · ${money(totals.costCents)} total cost · ${perHour(totals.costPerHourCents)}",
+                    "${totals.count} game bundle${if (totals.count == 1) "" else "s"} · ${money(totals.costCents)} total cost · ${perHour(totals.costPerHourCents)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
