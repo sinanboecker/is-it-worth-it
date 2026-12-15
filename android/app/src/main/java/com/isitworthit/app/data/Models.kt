@@ -27,6 +27,7 @@ data class ValueRead(
     val worthIt: Boolean = false,
     val hoursToBreakEven: Double = 0.0,
     val thresholdCph: Int = 0,
+    val dlcCostCents: Int = 0,
     val totalPaidCents: Int = 0,
     val timesFinished: Int = 0,
     val lastFinishedOn: String? = null,
@@ -101,6 +102,7 @@ data class Item(
     val ggdealsSlug: String? = null,
     val copies: List<Copy> = emptyList(),
     val completions: List<Completion> = emptyList(),
+    val dlcs: List<Dlc> = emptyList(),
 ) {
     val image get() = imagePath ?: coverPath
 }
@@ -309,4 +311,29 @@ data class Completion(
     val hardwareId: Int? = null,
     val hardwareName: String? = null,
     val review: String? = null,
+)
+
+@Serializable
+data class Dlc(
+    val id: Int,
+    val name: String,
+    val buyDate: String? = null,
+    val store: String? = null,
+    val priceCents: Int = 0,
+    /** Came with the game: free and without a buy date of its own. */
+    val included: Boolean = false,
+    val finished: Boolean = false,
+    val finishedOn: String? = null,
+)
+
+/** A DLC of the game found on Steam or RAWG. */
+@Serializable
+data class DlcSuggestion(
+    val name: String,
+    val source: String,
+    val steamAppId: Int? = null,
+    val rawgId: Int? = null,
+    val priceCents: Int? = null,
+    val currency: String? = null,
+    val owned: Boolean = false,
 )

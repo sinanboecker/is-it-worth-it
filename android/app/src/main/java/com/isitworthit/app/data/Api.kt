@@ -101,6 +101,18 @@ interface Api {
     @DELETE("items/{id}/copies/{copy}")
     suspend fun deleteCopy(@Path("id") id: Int, @Path("copy") copy: Int): Item
 
+    @GET("items/{id}/dlc/available")
+    suspend fun dlcSuggestions(@Path("id") id: Int): List<DlcSuggestion>
+
+    @POST("items/{id}/dlc")
+    suspend fun addDlc(@Path("id") id: Int, @Body body: JsonObject): Item
+
+    @PATCH("items/{id}/dlc/{dlc}")
+    suspend fun updateDlc(@Path("id") id: Int, @Path("dlc") dlc: Int, @Body body: JsonObject): Item
+
+    @DELETE("items/{id}/dlc/{dlc}")
+    suspend fun deleteDlc(@Path("id") id: Int, @Path("dlc") dlc: Int): Item
+
     @GET("stores")
     suspend fun stores(): List<String>
 

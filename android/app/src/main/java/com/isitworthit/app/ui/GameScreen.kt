@@ -149,6 +149,7 @@ private fun GameDetails(repository: Repository, item: Item, openBundle: (Int) ->
 
         if (item.kind == "game" && item.status != GameStatus.Wishlist) {
             CompletionsSection(repository, item, onChanged)
+            DlcSection(repository, item, onChanged)
         }
 
         if (item.status != GameStatus.Wishlist) {

@@ -60,6 +60,10 @@ class Repository(val preferences: AppPreferences) {
     suspend fun addCopy(id: Int, body: JsonObject) = api().addCopy(id, body)
     suspend fun updateCopy(id: Int, copy: Int, body: JsonObject) = api().updateCopy(id, copy, body)
     suspend fun deleteCopy(id: Int, copy: Int) = api().deleteCopy(id, copy)
+    suspend fun dlcSuggestions(id: Int) = api().dlcSuggestions(id)
+    suspend fun addDlc(id: Int, body: JsonObject) = api().addDlc(id, body)
+    suspend fun updateDlc(id: Int, dlc: Int, body: JsonObject) = api().updateDlc(id, dlc, body)
+    suspend fun deleteDlc(id: Int, dlc: Int) = api().deleteDlc(id, dlc)
     suspend fun journal() = api().journal()
     suspend fun gameBundles() = api().bundles().filter { it.isGameBundle }
     suspend fun bundle(id: Int) = api().bundle(id)
