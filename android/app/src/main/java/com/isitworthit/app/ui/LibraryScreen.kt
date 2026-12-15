@@ -124,7 +124,7 @@ fun LibraryScreen(repository: Repository, padding: PaddingValues, openGame: (Int
         }
         ExtendedFloatingActionButton(
             onClick = addGame,
-            icon = { Icon(Icons.Default.Add, contentDescription = null) },
+            icon = { Icon(Icons.Default.Add, contentDescription = "Add game") },
             text = { Text("Add game") },
             modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
         )

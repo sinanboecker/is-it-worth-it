@@ -1,8 +1,10 @@
 package com.isitworthit.app.data
 
+import java.io.IOException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -13,7 +15,6 @@ import kotlinx.serialization.json.put
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.HttpException
-import java.io.IOException
 
 data class Dashboard(
     val totals: Totals,
@@ -64,6 +65,9 @@ class Repository(val preferences: AppPreferences) {
     suspend fun addDlc(id: Int, body: JsonObject) = api().addDlc(id, body)
     suspend fun updateDlc(id: Int, dlc: Int, body: JsonObject) = api().updateDlc(id, dlc, body)
     suspend fun deleteDlc(id: Int, dlc: Int) = api().deleteDlc(id, dlc)
+    suspend fun setPlayLinks(id: Int, links: List<JsonObject>) = api().setPlayLinks(id, JsonArray(links))
+    suspend fun updateSession(id: Int, body: JsonObject) = api().updateSession(id, body)
+    suspend fun deleteSession(id: Int) = api().deleteSession(id)
     suspend fun journal() = api().journal()
     suspend fun gameBundles() = api().bundles().filter { it.isGameBundle }
     suspend fun bundle(id: Int) = api().bundle(id)

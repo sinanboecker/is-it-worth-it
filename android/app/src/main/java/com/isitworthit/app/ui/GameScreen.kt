@@ -83,7 +83,7 @@ fun GameScreen(repository: Repository, id: Int, onBack: () -> Unit, openBundle: 
             if (item != null && item.kind == "game" && item.status != GameStatus.Wishlist) {
                 ExtendedFloatingActionButton(
                     onClick = { logging = true },
-                    icon = { Icon(Icons.Default.MoreTime, contentDescription = null) },
+                    icon = { Icon(Icons.Default.MoreTime, contentDescription = "Log hours") },
                     text = { Text("Log hours") },
                 )
             }
@@ -135,21 +135,11 @@ private fun GameDetails(repository: Repository, item: Item, openBundle: (Int) ->
             }
         }
 
-        if (item.devices.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                SectionTitle("Devices")
-                item.devices.forEach { d ->
-                    Row(Modifier.fillMaxWidth()) {
-                        Text(d.hardwareName + if (d.emulated) " (emulated)" else "", Modifier.weight(1f))
-                        Text(hours(d.hours))
-                    }
-                }
-            }
-        }
-
         if (item.kind == "game" && item.status != GameStatus.Wishlist) {
+            DevicesSection(repository, item, onChanged)
             CompletionsSection(repository, item, onChanged)
             DlcSection(repository, item, onChanged)
+            if (item.sessions.isNotEmpty()) SessionsSection(repository, item, onChanged)
         }
 
         if (item.status != GameStatus.Wishlist) {
@@ -158,7 +148,8 @@ private fun GameDetails(repository: Repository, item: Item, openBundle: (Int) ->
                 DateRow("First bought", item.copiesSummary.firstBoughtOn)
                 DateRow("Started", item.startedOn)
                 DateRow("Last played", item.lastPlayedOn)
-                value?.lastFinishedOn?.let { DateRow("Last finished", it) }
+                item.worthItSince?.let { DateRow("Worth it since", it) }
+            value?.lastFinishedOn?.let { DateRow("Last finished", it) }
             }
         }
 

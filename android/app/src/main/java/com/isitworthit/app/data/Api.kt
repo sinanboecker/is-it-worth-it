@@ -1,7 +1,9 @@
 package com.isitworthit.app.data
 
+import java.util.concurrent.TimeUnit
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNamingStrategy
 import kotlinx.serialization.json.JsonObject
 import okhttp3.MediaType.Companion.toMediaType
@@ -15,10 +17,10 @@ import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
-import java.util.concurrent.TimeUnit
 
 interface Api {
     @GET("health")
@@ -112,6 +114,15 @@ interface Api {
 
     @DELETE("items/{id}/dlc/{dlc}")
     suspend fun deleteDlc(@Path("id") id: Int, @Path("dlc") dlc: Int): Item
+
+    @PUT("items/{id}/play-links")
+    suspend fun setPlayLinks(@Path("id") id: Int, @Body body: JsonArray): Item
+
+    @PATCH("sessions/{id}")
+    suspend fun updateSession(@Path("id") id: Int, @Body body: JsonObject): Item
+
+    @DELETE("sessions/{id}")
+    suspend fun deleteSession(@Path("id") id: Int): Item
 
     @GET("stores")
     suspend fun stores(): List<String>

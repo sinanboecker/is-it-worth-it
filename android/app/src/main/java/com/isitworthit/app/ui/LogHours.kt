@@ -4,8 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -26,7 +31,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.isitworthit.app.data.HoursAdd
@@ -35,8 +42,8 @@ import com.isitworthit.app.data.Item
 import com.isitworthit.app.data.PlayLink
 import com.isitworthit.app.data.Repository
 import com.isitworthit.app.data.errorMessage
-import kotlinx.coroutines.launch
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 private data class Device(val id: Int, val name: String)
 
@@ -52,11 +59,13 @@ fun LogHoursDialog(
     onLogged: (HoursResult) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val linkedDevices = linked.sortedByDescending { it.lastPlayedAt ?: "" }.map { Device(it.hardwareId, it.hardwareName) }
+    val last = lastUsedDevice(linked)
+    val linkedDevices = linked.sortedByDescending { it === last }.map { Device(it.hardwareId, it.hardwareName) }
     var devices by remember { mutableStateOf(linkedDevices) }
     var device by remember { mutableStateOf(linkedDevices.firstOrNull()) }
     var input by remember { mutableStateOf("") }
-    var yesterday by remember { mutableStateOf(false) }
+    var day by remember { mutableStateOf(LocalDate.now().toString()) }
+    var session by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -75,7 +84,7 @@ fun LogHoursDialog(
         onDismissRequest = onDismiss,
         title = { Text("Log hours") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(name, style = MaterialTheme.typography.titleMedium)
                 OutlinedTextField(
                     value = input,
@@ -110,8 +119,18 @@ fun LogHoursDialog(
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = !yesterday, onClick = { yesterday = false }, label = { Text("Today") })
-                    FilterChip(selected = yesterday, onClick = { yesterday = true }, label = { Text("Yesterday") })
+                    listOf("Today" to 0L, "Yesterday" to 1L).forEach { (label, ago) ->
+                        val date = LocalDate.now().minusDays(ago).toString()
+                        FilterChip(selected = day == date, onClick = { day = date }, label = { Text(label) })
+                    }
+                }
+                DateField("Played on", day, { day = it }, Modifier.fillMaxWidth())
+                Row(
+                    Modifier.toggleable(session, role = Role.Checkbox) { session = it },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = session, onCheckedChange = null)
+                    Text("Log as a session, to keep the date", Modifier.padding(start = 8.dp))
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
@@ -122,8 +141,7 @@ fun LogHoursDialog(
                 onClick = {
                     busy = true
                     scope.launch {
-                        val playedOn = LocalDate.now().minusDays(if (yesterday) 1 else 0).toString()
-                        runCatching { repository.addHours(itemId, HoursAdd(hours!!, device!!.id, playedOn)) }
+                        runCatching { repository.addHours(itemId, HoursAdd(hours!!, device!!.id, day, session)) }
                             .onSuccess(onLogged)
                             .onFailure { error = errorMessage(it); busy = false }
                     }

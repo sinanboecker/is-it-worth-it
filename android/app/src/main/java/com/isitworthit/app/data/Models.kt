@@ -103,6 +103,9 @@ data class Item(
     val copies: List<Copy> = emptyList(),
     val completions: List<Completion> = emptyList(),
     val dlcs: List<Dlc> = emptyList(),
+    val sessions: List<PlaySession> = emptyList(),
+    val unloggedHours: Double = 0.0,
+    val worthItSince: String? = null,
 ) {
     val image get() = imagePath ?: coverPath
 }
@@ -124,7 +127,7 @@ data class NowPlaying(
 )
 
 @Serializable
-data class HoursAdd(val hours: Double, val hardwareId: Int? = null, val playedOn: String? = null)
+data class HoursAdd(val hours: Double, val hardwareId: Int? = null, val playedOn: String? = null, val logSession: Boolean = true)
 
 @Serializable
 data class HoursResult(val item: Item, val suggestedStatus: GameStatus? = null)
@@ -337,3 +340,7 @@ data class DlcSuggestion(
     val currency: String? = null,
     val owned: Boolean = false,
 )
+
+/** Hours played on one day; they are part of the device's total. */
+@Serializable
+data class PlaySession(val id: Int, val playedOn: String, val hardwareId: Int, val hardwareName: String, val hours: Double)
