@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Inventory2
@@ -32,6 +33,7 @@ private val entries = listOf(
     Entry("Favorites", "favorites", Icons.Default.Favorite),
     Entry("Backlog", "backlog", Icons.Default.Layers),
     Entry("Bundles", "bundles", Icons.Default.Inventory2),
+    Entry("Stats", "stats", Icons.Default.BarChart),
     Entry("Settings", "settings", Icons.Default.Settings),
 )
 

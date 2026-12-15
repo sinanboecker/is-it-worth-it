@@ -29,6 +29,18 @@ data class Dashboard(
     val bundles: BundleTotals,
 )
 
+data class Stats(
+    val years: List<YearStats>,
+    /** Only without a category filter. */
+    val categories: List<CategoryTotals>,
+    val stores: List<StoreStats>,
+    val formats: List<FormatStats>,
+    val resale: List<ResaleStats>,
+    val dlc: DlcStats,
+    val ratings: RatingStats,
+    val hardware: List<ItemSummary>,
+)
+
 class NoServerException : Exception("No server set. Add its address in Settings.")
 
 class Repository(val preferences: AppPreferences) {
@@ -125,6 +137,25 @@ class Repository(val preferences: AppPreferences) {
         Dashboard(
             summary.await(), yearly.await(), categories.await(), nowPlaying.await(),
             almost.await(), best.await(), worst.await(), sales.await(), BundleTotals.of(bundles.await()),
+        )
+    }
+
+    suspend fun playedDays(year: Int) = api().playedDays(year)
+
+    /** Everything on the stats page but the hours per day, for all games or one category. */
+    suspend fun stats(category: Int?): Stats = coroutineScope {
+        val api = api()
+        val yearly = async { api.yearly(category) }
+        val categories = async { if (category == null) api.categoryTotals() else emptyList() }
+        val stores = async { api.storeStats(category) }
+        val formats = async { api.formatStats(category) }
+        val resale = async { api.resaleStats(category) }
+        val dlc = async { api.dlcStats(category) }
+        val ratings = async { api.ratingStats(category) }
+        val hardware = async { api.hardwareStats(category) }
+        Stats(
+            yearly.await(), categories.await(), stores.await(), formats.await(),
+            resale.await(), dlc.await(), ratings.await(), hardware.await(),
         )
     }
 

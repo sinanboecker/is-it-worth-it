@@ -117,6 +117,7 @@ fun AppRoot(repository: Repository) {
                 }
                 composable("favorites") { FavoritesScreen(repository, onBack = { nav.popBackStack() }, openGame) }
                 composable("backlog") { BacklogScreen(repository, onBack = { nav.popBackStack() }, openGame) }
+                composable("stats") { StatsScreen(repository, onBack = { nav.popBackStack() }, openGame) }
                 composable("settings") {
                     Page("Settings", onBack = { nav.popBackStack() }) {
                         SettingsScreen(repository, onSaved = { openTab(Tab.Dashboard) })

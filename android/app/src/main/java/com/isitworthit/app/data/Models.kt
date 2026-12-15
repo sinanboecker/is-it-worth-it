@@ -31,6 +31,8 @@ data class ValueRead(
     val totalPaidCents: Int = 0,
     val timesFinished: Int = 0,
     val lastFinishedOn: String? = null,
+    val gamesPlayedOn: Int = 0,
+    val emulatedGames: Int = 0,
 )
 
 @Serializable
@@ -163,6 +165,13 @@ data class YearStats(
     val hours: Double = 0.0,
     val costPerHourCents: Int? = null,
     val gamesFinished: Int = 0,
+    val dlcSpentCents: Int = 0,
+    val averageRating: Double? = null,
+    val worthItRate: Double? = null,
+    val abandonedCount: Int = 0,
+    val abandonedCostCents: Int = 0,
+    /** From play sessions in that year. */
+    val hoursPlayed: Double = 0.0,
 )
 
 @Serializable
@@ -384,3 +393,48 @@ enum class UpNextOrder(val label: String, val key: String) {
 /** Hours from play sessions in the current week, month and year. */
 @Serializable
 data class Played(val weekHours: Double, val monthHours: Double, val yearHours: Double, val anySessions: Boolean)
+
+// --- the stats page
+
+@Serializable
+data class PlayedDay(val day: String, val hours: Double)
+
+@Serializable
+data class StoreStats(val store: String, val spentCents: Int, val copies: Int, val dlcs: Int)
+
+@Serializable
+data class FormatStats(
+    val format: String,
+    val copies: Int,
+    val share: Double,
+    val spentCents: Int,
+    val receivedCents: Int,
+    val averageNetCostCents: Int? = null,
+)
+
+@Serializable
+data class ResaleStats(
+    val group: String,
+    val soldCopies: Int,
+    val boughtCents: Int,
+    val receivedCents: Int,
+    val resaleRate: Double? = null,
+)
+
+@Serializable
+data class DlcGame(val itemId: Int, val name: String, val dlcCount: Int, val dlcCostCents: Int)
+
+@Serializable
+data class DlcStats(val totalCents: Int = 0, val count: Int = 0, val topGames: List<DlcGame> = emptyList())
+
+@Serializable
+data class ValueFun(val itemId: Int, val name: String, val rating: Double, val costPerHourCents: Int, val hours: Double)
+
+@Serializable
+data class RatingStats(
+    /** Games per rating, by the rating as text ("0.5" to "5.0"). */
+    val distribution: Map<String, Int> = emptyMap(),
+    val ratedGames: Int = 0,
+    val averageRating: Double? = null,
+    val valueVsFun: List<ValueFun> = emptyList(),
+)

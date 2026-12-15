@@ -75,7 +75,7 @@ interface Api {
     suspend fun summary(@Query("category") category: Int? = null, @Query("year") year: Int? = null): Totals
 
     @GET("stats/yearly")
-    suspend fun yearly(): List<YearStats>
+    suspend fun yearly(@Query("category") category: Int? = null): List<YearStats>
 
     @GET("stats/categories")
     suspend fun categoryTotals(): List<CategoryTotals>
@@ -141,6 +141,27 @@ interface Api {
 
     @POST("items/{id}/metadata")
     suspend fun applyMetadata(@Path("id") id: Int, @Body body: ApplyMetadata): Item
+
+    @GET("stats/played-days")
+    suspend fun playedDays(@Query("year") year: Int): List<PlayedDay>
+
+    @GET("stats/stores")
+    suspend fun storeStats(@Query("category") category: Int? = null): List<StoreStats>
+
+    @GET("stats/format")
+    suspend fun formatStats(@Query("category") category: Int? = null): List<FormatStats>
+
+    @GET("stats/resale")
+    suspend fun resaleStats(@Query("category") category: Int? = null): List<ResaleStats>
+
+    @GET("stats/dlc")
+    suspend fun dlcStats(@Query("category") category: Int? = null): DlcStats
+
+    @GET("stats/ratings")
+    suspend fun ratingStats(@Query("category") category: Int? = null): RatingStats
+
+    @GET("stats/hardware")
+    suspend fun hardwareStats(@Query("category") category: Int? = null): List<ItemSummary>
 
     @GET("bundles")
     suspend fun bundles(): List<Bundle>

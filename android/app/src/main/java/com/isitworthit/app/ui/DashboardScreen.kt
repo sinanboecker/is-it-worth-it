@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -133,7 +134,7 @@ private fun StatTile(label: String, value: String, hint: String?, modifier: Modi
 }
 
 @Composable
-private fun DashboardCard(title: String, content: @Composable () -> Unit) {
+fun TitledCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
@@ -149,7 +150,7 @@ private const val RECENT_YEARS = 8
 private fun YearCard(years: List<YearStats>) {
     var metric by rememberSaveable { mutableStateOf(YearMetric.Spent) }
     var showAll by rememberSaveable { mutableStateOf(false) }
-    DashboardCard("Per year (by buy year)") {
+    TitledCard("Per year (by buy year)") {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             YearMetric.entries.forEachIndexed { index, m ->
                 SegmentedButton(
@@ -177,14 +178,14 @@ private fun YearCard(years: List<YearStats>) {
 private fun CategoryCard(data: Dashboard) {
     val rows = data.categories.filter { it.totals.totalCostCents > 0 }.sortedByDescending { it.totals.totalCostCents }
     val max = rows.maxOf { it.totals.totalCostCents }.toDouble()
-    DashboardCard("Cost per category") {
+    TitledCard("Cost per category") {
         rows.forEach { BarRow(it.name, it.totals.totalCostCents.toDouble(), max, money(it.totals.totalCostCents)) }
     }
 }
 
 /** A label, a bar for its share of the largest value, and the value. */
 @Composable
-private fun BarRow(label: String, value: Double, max: Double, text: String, color: Color = MaterialTheme.colorScheme.primary) {
+fun BarRow(label: String, value: Double, max: Double, text: String, color: Color = MaterialTheme.colorScheme.primary) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, Modifier.width(96.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
         Box(Modifier.weight(1f).height(12.dp).clip(RoundedCornerShape(3.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
@@ -197,7 +198,7 @@ private fun BarRow(label: String, value: Double, max: Double, text: String, colo
 
 @Composable
 private fun ItemListCard(title: String, items: List<ItemSummary>, openGame: (Int) -> Unit, value: (ItemSummary) -> String) {
-    DashboardCard(title) {
+    TitledCard(title) {
         if (items.isEmpty()) {
             Text("Nothing here yet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -236,7 +237,7 @@ private fun BundlesLink(totals: BundleTotals, onClick: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StatusCard(counts: Map<String, Int>) {
-    DashboardCard("Games by status") {
+    TitledCard("Games by status") {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             counts.forEach { (key, count) ->
                 val label = GameStatus.entries.find { it.key == key }?.label ?: key
