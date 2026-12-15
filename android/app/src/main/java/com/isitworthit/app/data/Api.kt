@@ -83,6 +83,15 @@ interface Api {
     @POST("items")
     suspend fun createItem(@Body body: ItemCreate): Item
 
+    @POST("items/{id}/completions")
+    suspend fun addCompletion(@Path("id") id: Int, @Body body: JsonObject): Item
+
+    @PATCH("items/{id}/completions/{completion}")
+    suspend fun updateCompletion(@Path("id") id: Int, @Path("completion") completion: Int, @Body body: JsonObject): Item
+
+    @DELETE("items/{id}/completions/{completion}")
+    suspend fun deleteCompletion(@Path("id") id: Int, @Path("completion") completion: Int): Item
+
     @GET("stores")
     suspend fun stores(): List<String>
 

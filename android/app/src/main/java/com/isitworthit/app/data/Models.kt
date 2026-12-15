@@ -98,6 +98,7 @@ data class Item(
     val steamAppId: Int? = null,
     val ggdealsSlug: String? = null,
     val copies: List<Copy> = emptyList(),
+    val completions: List<Completion> = emptyList(),
 ) {
     val image get() = imagePath ?: coverPath
 }
@@ -279,3 +280,14 @@ data class BundleTotals(val count: Int, val spentCents: Int, val earnedCents: In
 
 @Serializable
 data class Copy(val id: Int, val bundleId: Int? = null)
+
+/** One time a game was finished. */
+@Serializable
+data class Completion(
+    val id: Int,
+    val finishedOn: String? = null,
+    val startedOn: String? = null,
+    val hardwareId: Int? = null,
+    val hardwareName: String? = null,
+    val review: String? = null,
+)

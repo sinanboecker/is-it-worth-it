@@ -40,12 +40,19 @@ import java.io.IOException
 @Composable
 fun ItemHeader(repository: Repository, item: Item, onChanged: (Item) -> Unit) {
     val actions = rememberActions()
+    val overlays = LocalOverlays.current
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Cover(item.image, item.name, 120.dp)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(item.name, style = MaterialTheme.typography.titleLarge)
             if (item.kind == "game") {
-                StatusMenu(item.status) { status -> actions.run { onChanged(repository.setStatus(item.id, status)) } }
+                StatusMenu(item.status) { status ->
+                    actions.run {
+                        // finishing asks for the date, device and review
+                        if (status == GameStatus.Finished) finishGame(overlays, repository, item, onChanged)
+                        else onChanged(repository.setStatus(item.id, status))
+                    }
+                }
                 if (item.status != GameStatus.Wishlist) {
                     Stars(item.rating) { rating -> actions.run { onChanged(repository.setRating(item.id, rating)) } }
                 }

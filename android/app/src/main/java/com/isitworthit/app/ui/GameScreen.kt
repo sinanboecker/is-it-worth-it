@@ -150,6 +150,10 @@ private fun GameDetails(repository: Repository, item: Item, openBundle: (Int) ->
             }
         }
 
+        if (item.kind == "game" && item.status != GameStatus.Wishlist) {
+            CompletionsSection(repository, item, onChanged)
+        }
+
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SectionTitle("Dates")
             DateRow("First bought", item.copiesSummary.firstBoughtOn)
