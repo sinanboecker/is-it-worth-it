@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GameScreen(repository: Repository, id: Int, onBack: () -> Unit, openBundle: (Int) -> Unit, switchGame: (Int) -> Unit) {
+fun GameScreen(repository: Repository, id: Int, onBack: () -> Unit, openBundle: (Int) -> Unit, switchGame: (Int) -> Unit, openGame: (Int) -> Unit) {
     val (state, reload) = rememberLoadable(id) { repository.item(id) }
     // Responses from edits replace the loaded item until the next reload.
     var edited by remember { mutableStateOf<Item?>(null) }
@@ -92,7 +92,7 @@ fun GameScreen(repository: Repository, id: Int, onBack: () -> Unit, openBundle: 
     ) { padding ->
         Box(Modifier.padding(padding)) {
             LoadableContent(state, onRetry = reload) {
-                GameDetails(repository, item!!, openBundle, switchGame, onChanged = { edited = it })
+                GameDetails(repository, item!!, openBundle, switchGame, openGame, onChanged = { edited = it })
             }
         }
     }
@@ -117,6 +117,7 @@ private fun GameDetails(
     item: Item,
     openBundle: (Int) -> Unit,
     switchGame: (Int) -> Unit,
+    openGame: (Int) -> Unit,
     onChanged: (Item) -> Unit,
 ) {
     val value = item.value
@@ -140,11 +141,13 @@ private fun GameDetails(
                     if (value.worthIt) WorthItGreen else null,
                 )
                 if (value.timesFinished > 0) Stat("Finished", "${value.timesFinished}×")
+                if (item.kind == "hardware") Stat("Games", "${value.gamesPlayedOn}")
             }
         }
 
         item.allPlatforms?.let { AllPlatformsCard(it) }
 
+        if (item.kind == "hardware") PlayedGamesSection(item, openGame)
         if (item.kind == "game" && item.status != GameStatus.Wishlist) {
             DevicesSection(repository, item, onChanged)
             CompletionsSection(repository, item, onChanged)
@@ -156,10 +159,12 @@ private fun GameDetails(
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 SectionTitle("Dates")
                 DateRow("First bought", item.copiesSummary.firstBoughtOn)
-                DateRow("Started", item.startedOn)
-                DateRow("Last played", item.lastPlayedOn)
+                if (item.kind == "game") {
+                    DateRow("Started", item.startedOn)
+                    DateRow("Last played", item.lastPlayedOn)
+                }
                 item.worthItSince?.let { DateRow("Worth it since", it) }
-            value?.lastFinishedOn?.let { DateRow("Last finished", it) }
+                value?.lastFinishedOn?.let { DateRow("Last finished", it) }
             }
         }
 

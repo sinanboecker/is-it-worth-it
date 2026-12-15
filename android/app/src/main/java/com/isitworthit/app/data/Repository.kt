@@ -82,6 +82,7 @@ class Repository(val preferences: AppPreferences) {
     suspend fun removeImage(id: Int) = api().removeImage(id)
     suspend fun addHours(id: Int, body: HoursAdd) = api().addHours(id, body)
     suspend fun hardware() = api().hardware()
+    suspend fun hardwareStats() = api().hardwareStats()
     suspend fun addCompletion(id: Int, body: JsonObject) = api().addCompletion(id, body)
     suspend fun updateCompletion(id: Int, completion: Int, body: JsonObject) = api().updateCompletion(id, completion, body)
     suspend fun deleteCompletion(id: Int, completion: Int) = api().deleteCompletion(id, completion)

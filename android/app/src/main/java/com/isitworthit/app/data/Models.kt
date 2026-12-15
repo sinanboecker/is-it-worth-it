@@ -111,6 +111,8 @@ data class Item(
     val completions: List<Completion> = emptyList(),
     val dlcs: List<Dlc> = emptyList(),
     val sessions: List<PlaySession> = emptyList(),
+    /** For a device: the games played on it, with the game in place of the device. */
+    val playedGames: List<PlayLink> = emptyList(),
     val unloggedHours: Double = 0.0,
     val worthItSince: String? = null,
     val otherPlatforms: List<OtherPlatform> = emptyList(),
@@ -215,6 +217,7 @@ data class CopyCreate(
     val buyDate: String? = null,
     val store: String? = null,
     val format: String = "digital",
+    val condition: String? = null,
 )
 
 @Serializable

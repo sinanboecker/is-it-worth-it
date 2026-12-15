@@ -118,6 +118,7 @@ fun AppRoot(repository: Repository) {
                 composable("favorites") { FavoritesScreen(repository, onBack = { nav.popBackStack() }, openGame) }
                 composable("backlog") { BacklogScreen(repository, onBack = { nav.popBackStack() }, openGame) }
                 composable("stats") { StatsScreen(repository, onBack = { nav.popBackStack() }, openGame) }
+                composable("hardware") { HardwareScreen(repository, onBack = { nav.popBackStack() }, openGame) }
                 composable("settings") {
                     Page("Settings", onBack = { nav.popBackStack() }) {
                         SettingsScreen(repository, onSaved = { openTab(Tab.Dashboard) })
@@ -126,7 +127,7 @@ fun AppRoot(repository: Repository) {
                 composable("game/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) {
                     GameScreen(repository, it.arguments!!.getInt("id"), onBack = { nav.popBackStack() }, openBundle = openBundle, switchGame = { id ->
                         nav.navigate("game/$id") { popUpTo("game/{id}") { inclusive = true } }
-                    })
+                    }, openGame = openGame)
                 }
                 composable("bundles") {
                     BundlesScreen(repository, onBack = { nav.popBackStack() }, openBundle = openBundle)
