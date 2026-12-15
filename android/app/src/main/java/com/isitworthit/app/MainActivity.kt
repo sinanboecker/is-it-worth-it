@@ -26,6 +26,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStop() {
+        super.onStop()
+        // what was changed in the app shows in the widget
+        (application as App).updateWidget()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         AppRequest.from(intent)?.let { (application as App).request.value = it }

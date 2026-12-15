@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Is It Worth It?</string>
+    <string name="widget_name">Now playing</string>
+    <string name="widget_description">The games you\'re playing, with a button to log hours</string>
 </resources>

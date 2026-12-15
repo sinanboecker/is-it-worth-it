@@ -133,6 +133,7 @@ fun AppRequests(repository: Repository, requests: MutableStateFlow<AppRequest?>,
         when (val r = request) {
             null -> return@LaunchedEffect
             is AppRequest.OpenGame -> {
+                logging = null
                 overlays.pages.clear()
                 openGame(r.itemId)
             }
