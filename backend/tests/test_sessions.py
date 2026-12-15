@@ -92,8 +92,25 @@ def test_played_this_week_month_year(api, game):
     years = {r["year"]: r for r in api.get("/stats/yearly")}
     assert (years[2026]["hours_played"], years[2025]["hours_played"]) == (7, 8)
     assert years[2023]["hours_played"] == 0  # the year the game was bought, without sessions
-    assert api.get("/stats/played-days", params={"year": 2026}) == [
+    days = api.get("/stats/played-days", params={"year": 2026})
+    assert [{"day": d["day"], "hours": d["hours"]} for d in days] == [
         {"day": "2026-02-01", "hours": 4},
         {"day": "2026-11-22", "hours": 2},
         {"day": "2026-11-23", "hours": 1},
+    ]
+
+
+def test_played_days_list_the_games_of_each_day(api, game):
+    other = api.game(api.category("PC")["id"], name="Other game", price=3000)
+    other = {"id": other["id"], "switch": game["switch"]}
+    hours(api, game, 1, "switch", "2026-11-20")
+    hours(api, game, 1.5, "switch", "2026-11-20")  # same game and device: one entry
+    hours(api, game, 0.5, "lite", "2026-11-20")
+    hours(api, other, 1, "switch", "2026-11-20")
+    (day,) = api.get("/stats/played-days", params={"year": 2026})
+    assert day["hours"] == 4
+    assert [(g["item_id"], g["device"], g["hours"]) for g in day["games"]] == [
+        (game["id"], "Switch", 2.5),
+        (other["id"], "Switch", 1),
+        (game["id"], "Switch Lite", 0.5),
     ]

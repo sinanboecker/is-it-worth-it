@@ -132,17 +132,32 @@ def played(session: SessionDep, today: TodayDep):
     )
 
 
+class PlayedGameOut(BaseModel):
+    item_id: int
+    name: str
+    device: str
+    hours: float
+
+
 class PlayedDayOut(BaseModel):
     day: date
     hours: float
+    games: list[PlayedGameOut] = Field(description="one entry per game and device, most played first")
 
 
 @router.get("/stats/played-days", response_model=list[PlayedDayOut])
 def played_days(session: SessionDep, year: int):
-    """Hours of play sessions per day of a year (days without any left out)."""
+    """Hours of play sessions per day of a year and the games played (days without any left out)."""
+    hours = calc.minutes_to_hours
     return [
-        PlayedDayOut(day=d, hours=calc.minutes_to_hours(m))
-        for d, m in stats.played_minutes_by_day(session, year).items()
+        PlayedDayOut(
+            day=day,
+            hours=hours(sum(g.minutes for g in games)),
+            games=[
+                PlayedGameOut(item_id=g.item_id, name=g.name, device=g.device, hours=hours(g.minutes)) for g in games
+            ],
+        )
+        for day, games in stats.played_games_by_day(session, year).items()
     ]
 
 

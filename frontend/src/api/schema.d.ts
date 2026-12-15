@@ -675,7 +675,7 @@ export interface paths {
         };
         /**
          * Played Days
-         * @description Hours of play sessions per day of a year (days without any left out).
+         * @description Hours of play sessions per day of a year and the games played (days without any left out).
          */
         get: operations["played_days_api_v1_stats_played_days_get"];
         put?: never;
@@ -3131,6 +3131,22 @@ export interface components {
              * Format: date
              */
             day: string;
+            /** Hours */
+            hours: number;
+            /**
+             * Games
+             * @description one entry per game and device, most played first
+             */
+            games: components["schemas"]["PlayedGameOut"][];
+        };
+        /** PlayedGameOut */
+        PlayedGameOut: {
+            /** Item Id */
+            item_id: number;
+            /** Name */
+            name: string;
+            /** Device */
+            device: string;
             /** Hours */
             hours: number;
         };

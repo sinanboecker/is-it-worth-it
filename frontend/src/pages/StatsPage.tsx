@@ -114,7 +114,7 @@ export function StatsPage() {
       </Section>
 
       {!category && yearly.data?.some((r) => r.hours_played > 0) && (
-        <Section title="Hours per day" hint="From play sessions; hours without a session have no date.">
+        <Section title="Hours played" hint="From play sessions; hours without a session have no date.">
           <PlayedCalendar years={yearly.data.filter((r) => r.hours_played > 0).map((r) => r.year).reverse()} />
         </Section>
       )}

@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Literal
 
+from sqlalchemy import func
+from sqlalchemy.orm import aliased
 from sqlmodel import Session, select
 
 from app import calc
@@ -324,14 +326,12 @@ def by_category(items: Iterable[Item]) -> dict[int, list[Item]]:
 # Only hours logged as play sessions have a date; hours without one aren't in these figures.
 
 
-def _sessions(session: Session, category_id: int | None = None, start: date | None = None, end: date | None = None):
+def _sessions(session: Session, category_id: int | None = None, start: date | None = None):
     query = select(PlaySession.played_on, PlaySession.minutes)
     if category_id is not None:
         query = query.join(Item, Item.id == PlaySession.game_id).where(Item.category_id == category_id)
     if start is not None:
         query = query.where(PlaySession.played_on >= start)
-    if end is not None:
-        query = query.where(PlaySession.played_on <= end)
     return session.exec(query).all()
 
 
@@ -364,8 +364,27 @@ def played_minutes_by_year(session: Session, category_id: int | None = None) -> 
     return dict(years)
 
 
-def played_minutes_by_day(session: Session, year: int) -> dict[date, int]:
-    days: Counter[date] = Counter()
-    for played_on, minutes in _sessions(session, start=date(year, 1, 1), end=date(year, 12, 31)):
-        days[played_on] += minutes
-    return dict(sorted(days.items()))
+@dataclass
+class PlayedGame:
+    item_id: int
+    name: str
+    device: str
+    minutes: int
+
+
+def played_games_by_day(session: Session, year: int) -> dict[date, list[PlayedGame]]:
+    """What was played on each day of a year: one entry per game and device, most played first."""
+    game, device = aliased(Item), aliased(Item)
+    minutes = func.sum(PlaySession.minutes)
+    query = (
+        select(PlaySession.played_on, game.id, game.name, device.name, minutes)
+        .join(game, game.id == PlaySession.game_id)
+        .join(device, device.id == PlaySession.hardware_id)
+        .where(PlaySession.played_on >= date(year, 1, 1), PlaySession.played_on <= date(year, 12, 31))
+        .group_by(PlaySession.played_on, PlaySession.game_id, PlaySession.hardware_id)
+        .order_by(PlaySession.played_on, minutes.desc(), game.name)
+    )
+    days: dict[date, list[PlayedGame]] = defaultdict(list)
+    for played_on, *played_game in session.exec(query):
+        days[played_on].append(PlayedGame(*played_game))
+    return dict(days)

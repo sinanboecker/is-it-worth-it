@@ -526,6 +526,16 @@ test("hours become play sessions unless unticked; sessions can be edited and del
   await addHours("1,5");
   await page.goto("/now-playing");
   await expect(page.getByText(/Played this week \d/)).toBeVisible();
+
+  await page.goto("/stats"); // today's square and this month's bar say what was played
+  const now = new Date();
+  const today = [now.getDate(), now.getMonth() + 1].map((n) => String(n).padStart(2, "0")).join(".");
+  await page.getByRole("img", { name: new RegExp(`^${today}.${now.getFullYear()}: `) }).hover();
+  await expect(page.getByRole("tooltip")).toContainText(game.name);
+  await page.getByText("Months", { exact: true }).click();
+  const played = page.locator(".mantine-Card-root").filter({ has: page.getByRole("heading", { name: "Hours played" }) });
+  await played.locator(".recharts-bar-rectangle path").first().hover();
+  await expect(played.getByText(/days? played/)).toBeVisible();
 });
 
 test("a game on two platforms shows totals for both and shares its heart", async ({ page, request }) => {

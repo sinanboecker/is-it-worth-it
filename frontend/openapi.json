@@ -2528,7 +2528,7 @@
           "stats"
         ],
         "summary": "Played Days",
-        "description": "Hours of play sessions per day of a year (days without any left out).",
+        "description": "Hours of play sessions per day of a year and the games played (days without any left out).",
         "operationId": "played_days_api_v1_stats_played_days_get",
         "parameters": [
           {
@@ -10547,14 +10547,51 @@
           "hours": {
             "type": "number",
             "title": "Hours"
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/PlayedGameOut"
+            },
+            "type": "array",
+            "title": "Games",
+            "description": "one entry per game and device, most played first"
           }
         },
         "type": "object",
         "required": [
           "day",
-          "hours"
+          "hours",
+          "games"
         ],
         "title": "PlayedDayOut"
+      },
+      "PlayedGameOut": {
+        "properties": {
+          "item_id": {
+            "type": "integer",
+            "title": "Item Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "device": {
+            "type": "string",
+            "title": "Device"
+          },
+          "hours": {
+            "type": "number",
+            "title": "Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "name",
+          "device",
+          "hours"
+        ],
+        "title": "PlayedGameOut"
       },
       "PlayedOut": {
         "properties": {
