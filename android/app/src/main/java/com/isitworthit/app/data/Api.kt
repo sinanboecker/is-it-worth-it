@@ -169,6 +169,58 @@ interface Api {
     @GET("bundles/{id}")
     suspend fun bundle(@Path("id") id: Int): Bundle
 
+    /** How a price would be split, worked out by the server as on saving. */
+    @POST("bundles/preview-split")
+    suspend fun previewSplit(@Body body: JsonObject): SplitPreview
+
+    @GET("pc/builds")
+    suspend fun pcBuilds(): List<PcBuild>
+
+    @GET("pc/parts")
+    suspend fun pcParts(): List<PcPart>
+
+    @GET("pc/purchases")
+    suspend fun pcPurchases(): List<PcPurchase>
+
+    @GET("pc/sales/{id}")
+    suspend fun pcSale(@Path("id") id: Int): PcSale
+
+    @POST("pc/builds")
+    suspend fun addPcBuild(@Body body: JsonObject): PcBuild
+
+    @PATCH("pc/builds/{id}")
+    suspend fun updatePcBuild(@Path("id") id: Int, @Body body: JsonObject): PcBuild
+
+    @DELETE("pc/builds/{id}")
+    suspend fun deletePcBuild(@Path("id") id: Int)
+
+    @POST("pc/parts")
+    suspend fun addPcPart(@Body body: JsonObject): PcPart
+
+    @PATCH("pc/parts/{id}")
+    suspend fun updatePcPart(@Path("id") id: Int, @Body body: JsonObject): PcPart
+
+    @DELETE("pc/parts/{id}")
+    suspend fun deletePcPart(@Path("id") id: Int)
+
+    @POST("pc/purchases")
+    suspend fun addPcPurchase(@Body body: JsonObject): PcPurchase
+
+    @PUT("pc/purchases/{id}")
+    suspend fun updatePcPurchase(@Path("id") id: Int, @Body body: JsonObject): PcPurchase
+
+    @DELETE("pc/purchases/{id}")
+    suspend fun deletePcPurchase(@Path("id") id: Int)
+
+    @POST("pc/sales")
+    suspend fun addPcSale(@Body body: JsonObject): PcSale
+
+    @PUT("pc/sales/{id}")
+    suspend fun updatePcSale(@Path("id") id: Int, @Body body: JsonObject): PcSale
+
+    @DELETE("pc/sales/{id}")
+    suspend fun deletePcSale(@Path("id") id: Int)
+
     @GET("journal")
     suspend fun journal(): Journal
 

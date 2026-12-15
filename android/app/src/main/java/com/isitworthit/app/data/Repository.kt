@@ -96,6 +96,27 @@ class Repository(val preferences: AppPreferences) {
     suspend fun setPlayLinks(id: Int, links: List<JsonObject>) = api().setPlayLinks(id, JsonArray(links))
     suspend fun updateSession(id: Int, body: JsonObject) = api().updateSession(id, body)
     suspend fun deleteSession(id: Int) = api().deleteSession(id)
+    suspend fun previewSplit(total: Int, mode: String, references: List<Int?>, manual: List<Int?>) = api().previewSplit(
+        buildJsonObject {
+            put("total_price_cents", total)
+            put("split_mode", mode)
+            put("reference_prices", JsonArray(references.map { JsonPrimitive(it) }))
+            put("manual_shares", JsonArray(manual.map { JsonPrimitive(it) }))
+            put("count", references.size)
+        },
+    ).sharesCents
+    suspend fun pcBuilds() = api().pcBuilds()
+    suspend fun pcParts() = api().pcParts()
+    suspend fun pcPurchases() = api().pcPurchases()
+    suspend fun pcSale(id: Int) = api().pcSale(id)
+    suspend fun savePcBuild(id: Int?, body: JsonObject) = if (id == null) api().addPcBuild(body) else api().updatePcBuild(id, body)
+    suspend fun deletePcBuild(id: Int) = api().deletePcBuild(id)
+    suspend fun savePcPart(id: Int?, body: JsonObject) = if (id == null) api().addPcPart(body) else api().updatePcPart(id, body)
+    suspend fun deletePcPart(id: Int) = api().deletePcPart(id)
+    suspend fun savePcPurchase(id: Int?, body: JsonObject) = if (id == null) api().addPcPurchase(body) else api().updatePcPurchase(id, body)
+    suspend fun deletePcPurchase(id: Int) = api().deletePcPurchase(id)
+    suspend fun savePcSale(id: Int?, body: JsonObject) = if (id == null) api().addPcSale(body) else api().updatePcSale(id, body)
+    suspend fun deletePcSale(id: Int) = api().deletePcSale(id)
     suspend fun journal() = api().journal()
     suspend fun gameBundles() = api().bundles().filter { it.isGameBundle }
     suspend fun bundle(id: Int) = api().bundle(id)

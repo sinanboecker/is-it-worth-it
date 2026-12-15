@@ -53,6 +53,9 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonPrimitive
 
 // Every "add" and "edit" in the app is a full-screen form on top of the current page. A form is described by its
 // fields; the values are kept as text and turned into the JSON body the API expects when it is saved.
@@ -110,6 +113,12 @@ fun formBody(fields: List<FormField>, values: FormValues): JsonObject =
 fun formValid(fields: List<FormField>, values: FormValues): Boolean =
     fields.filter { it.visible(values) }.all { it.isValid(values[it.key]) }
 
+/** A text value of a form's body. */
+fun JsonObject.text(key: String): String? = this[key]?.jsonPrimitive?.contentOrNull
+
+/** A whole-number value of a form's body. */
+fun JsonObject.int(key: String): Int? = this[key]?.jsonPrimitive?.intOrNull
+
 /** What a delete button asks before it runs. */
 class Delete(val question: String, val detail: String?, val action: suspend () -> Unit)
 
@@ -131,6 +140,7 @@ class Overlays {
         delete: Delete? = null,
         onChange: (changed: String, values: FormValues) -> FormValues = { _, values -> values },
         valid: (FormValues) -> Boolean = { true },
+        footer: (@Composable (close: () -> Unit) -> Unit)? = null,
         save: suspend (JsonObject) -> Unit,
     ) = open { close ->
         var values by remember { mutableStateOf(initial) }
@@ -143,6 +153,7 @@ class Overlays {
             save = { save(formBody(fields, values)) },
         ) {
             FormFields(fields, values) { key, value -> values = onChange(key, values + (key to value)) }
+            footer?.invoke(close)
         }
     }
 }

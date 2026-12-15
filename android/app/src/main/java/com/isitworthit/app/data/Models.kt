@@ -441,3 +441,75 @@ data class RatingStats(
     val averageRating: Double? = null,
     val valueVsFun: List<ValueFun> = emptyList(),
 )
+
+// --- PC builds and parts
+
+@Serializable
+data class PcPart(
+    val id: Int,
+    val name: String,
+    val category: String,
+    val buildId: Int? = null,
+    val buildName: String? = null,
+    val buyDate: String,
+    val usedUntil: String? = null,
+    val buyPriceCents: Int = 0,
+    val sellPriceCents: Int? = null,
+    val notes: String? = null,
+    val purchaseId: Int? = null,
+    val purchaseName: String? = null,
+    /** What it's worth alone, for a purchase split by value. */
+    val valueCents: Int? = null,
+    val saleId: Int? = null,
+    val saleName: String? = null,
+    val inUse: Boolean = false,
+    val usedDays: Int = 0,
+    val costPerDayCents: Int? = null,
+)
+
+@Serializable
+data class PcBuild(
+    val id: Int,
+    val name: String,
+    val hardwareId: Int? = null,
+    val hardwareName: String? = null,
+    val notes: String? = null,
+    val parts: List<PcPart> = emptyList(),
+    val buyPriceCents: Int = 0,
+    val firstBoughtOn: String? = null,
+    val usedUntil: String? = null,
+    val inUse: Boolean = false,
+    val hours: Double? = null,
+    val costPerHourCents: Int? = null,
+)
+
+/** Parts bought together, with one price split between them. */
+@Serializable
+data class PcPurchase(
+    val id: Int,
+    val name: String,
+    val buyDate: String,
+    val totalPriceCents: Int = 0,
+    val store: String? = null,
+    val splitMode: String = "equal",
+    val notes: String? = null,
+    val parts: List<PcPart> = emptyList(),
+    val soldParts: Int = 0,
+    val soldCents: Int = 0,
+    val leftCents: Int = 0,
+)
+
+/** Parts sold together, with one price split between them. */
+@Serializable
+data class PcSale(
+    val id: Int,
+    val name: String? = null,
+    val sellDate: String,
+    val totalPriceCents: Int = 0,
+    val splitMode: String = "proportional",
+    val notes: String? = null,
+    val parts: List<PcPart> = emptyList(),
+)
+
+@Serializable
+data class SplitPreview(val sharesCents: List<Int>)

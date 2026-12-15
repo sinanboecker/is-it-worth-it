@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CardGiftcard
+import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Layers
@@ -35,6 +36,7 @@ private val entries = listOf(
     Entry("Backlog", "backlog", Icons.Default.Layers),
     Entry("Bundles", "bundles", Icons.Default.Inventory2),
     Entry("Hardware", "hardware", Icons.Default.SportsEsports),
+    Entry("PC builds", "pc", Icons.Default.Computer),
     Entry("Stats", "stats", Icons.Default.BarChart),
     Entry("Settings", "settings", Icons.Default.Settings),
 )

@@ -14,11 +14,8 @@ import com.isitworthit.app.data.CopyCreate
 import com.isitworthit.app.data.Item
 import com.isitworthit.app.data.ItemCreate
 import com.isitworthit.app.data.Repository
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.int
-import kotlinx.serialization.json.jsonPrimitive
 import java.time.LocalDate
+import kotlinx.serialization.json.int
 
 /** All consoles, handhelds and other devices, with what they cost and were played. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,21 +62,18 @@ private suspend fun addDevice(overlays: Overlays, repository: Repository, onAdde
         saveLabel = "Add",
     ) { form ->
         val copy = CopyCreate(
-            buyPriceCents = form.getValue("buy_price_cents").jsonPrimitive.int,
+            buyPriceCents = form.int("buy_price_cents")!!,
             buyDate = form.text("buy_date"),
             store = form.text("store"),
             format = "physical",
             condition = form.text("condition"),
         )
         val device = ItemCreate(
-            categoryId = form.getValue("category_id").jsonPrimitive.int, name = form.text("name")!!, kind = "hardware", firstCopy = copy,
+            categoryId = form.int("category_id")!!, name = form.text("name")!!, kind = "hardware", firstCopy = copy,
         )
         onAdded(repository.addGame(device, rawgId = null).first)
     }
 }
-
-/** A text value of a form's body. */
-fun JsonObject.text(key: String): String? = this[key]?.jsonPrimitive?.contentOrNull
 
 /** The games played on a device, most played first. */
 @Composable
