@@ -37,7 +37,7 @@ interface Api {
 
     @GET("items")
     suspend fun items(
-        @Query("kind") kind: String = "game",
+        @Query("kind") kind: String? = "game",
         @Query("q") q: String? = null,
         @Query("status") status: String? = null,
         @Query("sort") sort: String = "name",
@@ -168,6 +168,15 @@ interface Api {
 
     @GET("bundles/{id}")
     suspend fun bundle(@Path("id") id: Int): Bundle
+
+    @POST("bundles")
+    suspend fun addBundle(@Body body: JsonObject): Bundle
+
+    @PATCH("bundles/{id}")
+    suspend fun updateBundle(@Path("id") id: Int, @Body body: JsonObject): Bundle
+
+    @DELETE("bundles/{id}")
+    suspend fun deleteBundle(@Path("id") id: Int)
 
     /** How a price would be split, worked out by the server as on saving. */
     @POST("bundles/preview-split")

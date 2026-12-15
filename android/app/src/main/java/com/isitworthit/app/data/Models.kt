@@ -252,6 +252,8 @@ data class BundleCopy(
     val itemId: Int,
     val itemName: String,
     val kind: String,
+    /** What it costs alone, for a proportional split. */
+    val referencePriceCents: Int? = null,
     val buyPriceCents: Int = 0,
     val sellPriceCents: Int? = null,
     val sellDate: String? = null,
@@ -274,6 +276,10 @@ data class Bundle(
     val otherSalesCents: Int = 0,
     val store: String? = null,
     val notes: String? = null,
+    val splitMode: String = "equal",
+    val soldAsBundle: Boolean = false,
+    val sellDate: String? = null,
+    val sellTotalCents: Int? = null,
     val copies: List<BundleCopy> = emptyList(),
     /** What the bundle's copies and untracked parts were sold for so far. */
     val soldCents: Int = 0,

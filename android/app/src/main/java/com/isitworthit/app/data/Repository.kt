@@ -123,6 +123,11 @@ class Repository(val preferences: AppPreferences) {
     suspend fun journal() = api().journal()
     suspend fun gameBundles() = api().bundles().filter { it.isGameBundle }
     suspend fun bundle(id: Int) = api().bundle(id)
+    suspend fun saveBundle(id: Int?, body: JsonObject) = if (id == null) api().addBundle(body) else api().updateBundle(id, body)
+    suspend fun deleteBundle(id: Int) = api().deleteBundle(id)
+
+    /** All games and devices. */
+    suspend fun everything() = api().items(kind = null)
 
     /** The categories as last loaded, for showing their names anywhere in the app. */
     val knownCategories = MutableStateFlow<List<Category>>(emptyList())

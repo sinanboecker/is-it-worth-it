@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -52,6 +53,8 @@ import com.isitworthit.app.data.ValueRead
 fun BundlesScreen(repository: Repository, onBack: () -> Unit, openBundle: (Int) -> Unit) {
     val (state, reload, refreshing) = rememberLoadable { repository.gameBundles() }
     var year by rememberSaveable { mutableStateOf<Int?>(null) }
+    val overlays = LocalOverlays.current
+    val actions = rememberActions()
 
     Scaffold(
         topBar = {
@@ -60,6 +63,9 @@ fun BundlesScreen(repository: Repository, onBack: () -> Unit, openBundle: (Int) 
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
             )
         },
+        floatingActionButton = {
+            AddButton("Add bundle") { actions.run { editBundle(overlays, repository, null, onSaved = { openBundle(it.id) }, onDeleted = {}) } }
+        },
     ) { padding ->
         Box(Modifier.padding(padding)) {
             LoadableContent(state, onRetry = reload) { all ->
@@ -67,12 +73,12 @@ fun BundlesScreen(repository: Repository, onBack: () -> Unit, openBundle: (Int) 
                 val bundles = all.filter { year == null || it.buyDate.startsWith("$year") }.sortedByDescending { it.buyDate }
                 PullToRefreshBox(isRefreshing = refreshing, onRefresh = reload) {
                     LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 88.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         if (all.isEmpty()) {
-                            item { Text("No game bundles yet. Add them in the web UI.") }
+                            item { Text("No game bundles yet.") }
                         } else {
                             item {
                                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -137,6 +143,8 @@ fun BundleScreen(repository: Repository, id: Int, onBack: () -> Unit, openGame: 
     val (state, reload) = rememberLoadable(id) { repository.bundle(id) }
     val bundle = (state as? Loadable.Ready)?.value
     val context = LocalContext.current
+    val overlays = LocalOverlays.current
+    val actions = rememberActions()
 
     Scaffold(
         topBar = {
@@ -144,6 +152,11 @@ fun BundleScreen(repository: Repository, id: Int, onBack: () -> Unit, openGame: 
                 title = { Text(bundle?.name ?: "Bundle", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
                 actions = {
+                    if (bundle != null) {
+                        IconButton(onClick = {
+                            actions.run { editBundle(overlays, repository, bundle, onSaved = { reload() }, onDeleted = onBack) }
+                        }) { Icon(Icons.Default.Edit, contentDescription = "Edit bundle") }
+                    }
                     bundle?.url?.let { url ->
                         IconButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }) {
                             Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open the bundle's link")
