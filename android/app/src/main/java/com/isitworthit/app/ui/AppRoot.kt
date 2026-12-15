@@ -120,6 +120,7 @@ fun AppRoot(repository: Repository) {
                 composable("stats") { StatsScreen(repository, onBack = { nav.popBackStack() }, openGame) }
                 composable("hardware") { HardwareScreen(repository, onBack = { nav.popBackStack() }, openGame) }
                 composable("pc") { PcScreen(repository, onBack = { nav.popBackStack() }, openGame) }
+                composable("camera") { CameraScreen(repository, onBack = { nav.popBackStack() }) }
                 composable("settings") {
                     Page("Settings", onBack = { nav.popBackStack() }) {
                         SettingsScreen(repository, onSaved = { openTab(Tab.Dashboard) })

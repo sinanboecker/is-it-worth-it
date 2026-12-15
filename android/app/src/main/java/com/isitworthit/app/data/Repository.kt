@@ -117,6 +117,9 @@ class Repository(val preferences: AppPreferences) {
     suspend fun deletePcPurchase(id: Int) = api().deletePcPurchase(id)
     suspend fun savePcSale(id: Int?, body: JsonObject) = if (id == null) api().addPcSale(body) else api().updatePcSale(id, body)
     suspend fun deletePcSale(id: Int) = api().deletePcSale(id)
+    suspend fun cameraGear() = api().cameraGear()
+    suspend fun saveCameraGear(id: Int?, body: JsonObject) = if (id == null) api().addCameraGear(body) else api().updateCameraGear(id, body)
+    suspend fun deleteCameraGear(id: Int) = api().deleteCameraGear(id)
     suspend fun journal() = api().journal()
     suspend fun gameBundles() = api().bundles().filter { it.isGameBundle }
     suspend fun bundle(id: Int) = api().bundle(id)

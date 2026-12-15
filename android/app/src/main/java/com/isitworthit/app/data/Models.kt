@@ -513,3 +513,18 @@ data class PcSale(
 
 @Serializable
 data class SplitPreview(val sharesCents: List<Int>)
+
+@Serializable
+data class CameraGear(
+    val id: Int,
+    val name: String,
+    val category: String,
+    val manufacturer: String? = null,
+    val buyDate: String? = null,
+    val buyPriceCents: Int = 0,
+    val sellDate: String? = null,
+    val sellPriceCents: Int? = null,
+    val notes: String? = null,
+    val sold: Boolean = false,
+    val netCostCents: Int = 0,
+)

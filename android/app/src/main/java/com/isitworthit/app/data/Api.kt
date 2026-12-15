@@ -221,6 +221,18 @@ interface Api {
     @DELETE("pc/sales/{id}")
     suspend fun deletePcSale(@Path("id") id: Int)
 
+    @GET("camera/gear")
+    suspend fun cameraGear(): List<CameraGear>
+
+    @POST("camera/gear")
+    suspend fun addCameraGear(@Body body: JsonObject): CameraGear
+
+    @PATCH("camera/gear/{id}")
+    suspend fun updateCameraGear(@Path("id") id: Int, @Body body: JsonObject): CameraGear
+
+    @DELETE("camera/gear/{id}")
+    suspend fun deleteCameraGear(@Path("id") id: Int)
+
     @GET("journal")
     suspend fun journal(): Journal
 
