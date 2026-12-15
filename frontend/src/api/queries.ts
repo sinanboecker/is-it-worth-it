@@ -97,6 +97,9 @@ export const usePcSale = (saleId: number) =>
 export const useCameraGear = () =>
   useQuery({ queryKey: ["camera", "gear"], queryFn: () => unwrap(api.GET("/api/v1/camera/gear")) });
 
+export const useMobileDevices = () =>
+  useQuery({ queryKey: ["mobile", "devices"], queryFn: () => unwrap(api.GET("/api/v1/mobile/devices")) });
+
 export const usePcParts = () => useQuery({ queryKey: ["pc", "parts"], queryFn: () => unwrap(api.GET("/api/v1/pc/parts")) });
 
 export const useBundles = () =>

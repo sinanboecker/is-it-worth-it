@@ -1,13 +1,12 @@
 /** Dialog for camera gear: bodies, lenses, adapters and other gear. */
-import { Autocomplete, Button, Group, Modal, Stack, Textarea, TextInput } from "@mantine/core";
-import { IconAperture, IconCamera, IconCirclesRelation, IconDots, IconTrash } from "@tabler/icons-react";
+import { Autocomplete, Group, Modal, Stack, TextInput } from "@mantine/core";
+import { IconAperture, IconCamera, IconCirclesRelation, IconDots } from "@tabler/icons-react";
 import { useState } from "react";
 import { api, unwrap } from "@/api/client";
 import { useApiMutation, useCameraGear } from "@/api/queries";
 import type { CameraGear, CameraGearCategory } from "@/api/types";
-import { todayIso } from "@/lib/format";
-import { confirmDelete } from "./common";
-import { DateField, IconSelect, MoneyInput, type IconComponent } from "./inputs";
+import { IconSelect, type IconComponent } from "./inputs";
+import { OwnedDialogButtons, useOwnedFields } from "./OwnedGoods";
 
 export const CAMERA_GEAR_ICON: Record<CameraGearCategory, IconComponent> = {
   body: IconCamera,
@@ -32,26 +31,12 @@ export function CameraGearModal({
   const [name, setName] = useState(gear?.name ?? "");
   const [category, setCategory] = useState<CameraGearCategory | null>(gear?.category ?? initialCategory ?? null);
   const [manufacturer, setManufacturer] = useState(gear?.manufacturer ?? "");
-  const [buyDate, setBuyDate] = useState<string | null>(gear ? gear.buy_date : todayIso());
-  const [buyPrice, setBuyPrice] = useState<number | null>(gear?.buy_price_cents ?? null);
-  const [sellDate, setSellDate] = useState<string | null>(gear?.sell_date ?? null);
-  const [sellPrice, setSellPrice] = useState<number | null>(gear?.sell_price_cents ?? null);
-  const [notes, setNotes] = useState(gear?.notes ?? "");
-  const datesWrong = Boolean(buyDate && sellDate && sellDate < buyDate);
+  const owned = useOwnedFields(gear);
   // manufacturers used so far, to pick from
   const manufacturers = [...new Set((all.data ?? []).map((g) => g.manufacturer).filter((m) => m !== null))].sort();
   const save = useApiMutation(
     () => {
-      const body = {
-        name: name.trim(),
-        category: category!,
-        manufacturer: manufacturer.trim() || null,
-        buy_date: buyDate,
-        buy_price_cents: buyPrice!,
-        sell_date: sellDate,
-        sell_price_cents: sellPrice,
-        notes: notes.trim() || null,
-      };
+      const body = { name: name.trim(), category: category!, manufacturer: manufacturer.trim() || null, ...owned.values() };
       return gear
         ? unwrap(api.PATCH("/api/v1/camera/gear/{gear_id}", { params: { path: { gear_id: gear.id } }, body }))
         : unwrap(api.POST("/api/v1/camera/gear", { body }));
@@ -70,41 +55,14 @@ export function CameraGearModal({
           <IconSelect label="Category" labels={SINGULAR} icons={CAMERA_GEAR_ICON} value={category} onChange={setCategory} />
         </Group>
         <Autocomplete label="Manufacturer" placeholder="e.g. Fujifilm" data={manufacturers} value={manufacturer} onChange={setManufacturer} />
-        <Group grow align="flex-start">
-          <DateField label="Bought on" placeholder="Unknown" value={buyDate} onChange={setBuyDate} clearable />
-          <MoneyInput label="Price" value={buyPrice} onChange={setBuyPrice} required />
-        </Group>
-        <Group grow align="flex-start">
-          <DateField
-            label="Sold on"
-            placeholder="Not sold"
-            value={sellDate}
-            onChange={setSellDate}
-            clearable
-            error={datesWrong ? "Before the buy date" : null}
-          />
-          <MoneyInput label="Sold for" value={sellPrice} onChange={setSellPrice} />
-        </Group>
-        <Textarea label="Note" value={notes} onChange={(e) => setNotes(e.currentTarget.value)} autosize minRows={2} />
-        <Group justify={gear ? "space-between" : "flex-end"}>
-          {gear && (
-            <Button
-              variant="subtle"
-              color="red"
-              leftSection={<IconTrash size={16} />}
-              onClick={() => confirmDelete(`Delete ${gear.name}?`, "It is removed for good.", () => remove.mutate(undefined))}
-            >
-              Delete
-            </Button>
-          )}
-          <Button
-            onClick={() => save.mutate(undefined)}
-            loading={save.isPending}
-            disabled={!name.trim() || !category || buyPrice === null || datesWrong}
-          >
-            Save
-          </Button>
-        </Group>
+        {owned.fields}
+        <OwnedDialogButtons
+          name={gear?.name}
+          onDelete={() => remove.mutate(undefined)}
+          onSave={() => save.mutate(undefined)}
+          saving={save.isPending}
+          disabled={!name.trim() || !category || !owned.valid}
+        />
       </Stack>
     </Modal>
   );

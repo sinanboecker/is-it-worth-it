@@ -20,6 +20,7 @@ import {
   IconChartBar,
   IconCpu,
   IconDeviceGamepad2,
+  IconDeviceMobile,
   IconHeart,
   IconLayoutDashboard,
   IconMoon,
@@ -50,6 +51,7 @@ const MAIN_LINKS = [
   { to: "/bundles", label: "Bundles", icon: IconPackage },
   { to: "/pc", label: "PC builds", icon: IconCpu },
   { to: "/camera", label: "Camera", icon: IconCamera },
+  { to: "/mobile", label: "Mobile", icon: IconDeviceMobile },
 ];
 
 const MORE_LINKS = [

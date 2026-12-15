@@ -378,3 +378,24 @@ class CameraGear(SQLModel, table=True):
     sell_date: date | None = None
     sell_price_cents: int | None = None  # set = sold
     notes: str | None = None
+
+
+class MobileDeviceCategory(StrEnum):
+    phone = "phone"
+    tablet = "tablet"
+    laptop = "laptop"
+
+
+class MobileDevice(SQLModel, table=True):
+    """Mobile phones, tablets and laptops (separate from games and their hardware)."""
+
+    id: int | None = Field(default=None, primary_key=True)
+    category: MobileDeviceCategory
+    manufacturer: str | None = None
+    model: str
+    release_date: date | None = None  # None = unknown
+    buy_date: date | None = None  # None = unknown
+    buy_price_cents: int
+    sell_date: date | None = None
+    sell_price_cents: int | None = None  # set = sold
+    notes: str | None = None

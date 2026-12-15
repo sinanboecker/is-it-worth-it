@@ -24,6 +24,7 @@ from app.models import (
     Copy,
     Dlc,
     Item,
+    MobileDevice,
     PcBuild,
     PcPart,
     PcPurchase,
@@ -53,6 +54,7 @@ TABLES: list[tuple[str, type[SQLModel]]] = [
     ("pc_sales", PcSale),
     ("pc_parts", PcPart),
     ("camera_gear", CameraGear),
+    ("mobile_devices", MobileDevice),
 ]
 
 

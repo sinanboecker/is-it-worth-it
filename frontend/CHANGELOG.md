@@ -3,6 +3,13 @@
 What's new in each version of Is It Worth It?. The app shows this under Settings → Changelog, and the new entries in
 a "What's new" window after an update. Each release needs an entry here (`scripts/release.sh` checks it).
 
+## 0.2.25 – 2026-12-15
+
+- New Mobile page for phones, tablets and laptops. Manufacturer, model and type are filled in from the device's name.
+- Stats: hovering over a day in the calendar of hours played shows the games and devices of that day.
+- Stats: the hours played can also be shown per month.
+- Game page: the totals for all platforms are more compact and at the top, above the status.
+
 ## 0.2.24 – 2026-12-15
 
 - Android app: edit and delete games, with rating, heart, finishes, copies, DLC, hours per device and play sessions.

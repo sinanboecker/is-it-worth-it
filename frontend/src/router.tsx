@@ -6,6 +6,7 @@ import { CategoryPage } from "./pages/CategoryPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { ItemPage } from "./pages/ItemPage";
 import { JournalPage } from "./pages/JournalPage";
+import { MobilePage } from "./pages/MobilePage";
 import { BacklogPage, FavoritesPage, WishlistPage } from "./pages/ListPages";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { NowPlayingPage } from "./pages/NowPlayingPage";
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
       { path: "/bundles", element: <BundlesPage /> },
       { path: "/pc", element: <PcPage /> },
       { path: "/camera", element: <CameraPage /> },
+      { path: "/mobile", element: <MobilePage /> },
       { path: "/categories/:id", element: <CategoryPage /> },
       { path: "/items/:id", element: <ItemPage /> },
       { path: "/stats", element: <StatsPage /> },

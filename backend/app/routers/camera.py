@@ -5,7 +5,7 @@ from sqlmodel import Session, select
 
 from app.models import CameraGear
 from app.routers.deps import SessionDep, invalid, not_found
-from app.schemas import CameraGearCreate, CameraGearRead, CameraGearUpdate, check_camera_dates
+from app.schemas import CameraGearCreate, CameraGearRead, CameraGearUpdate, check_buy_sell_dates
 
 router = APIRouter(prefix="/camera", tags=["camera gear"])
 
@@ -44,7 +44,7 @@ def update_gear(gear_id: int, data: CameraGearUpdate, session: SessionDep):
     for key, value in changes.items():
         setattr(gear, key, value)
     try:
-        check_camera_dates(gear.buy_date, gear.sell_date)
+        check_buy_sell_dates(gear.buy_date, gear.sell_date)
     except ValueError as e:
         raise invalid(str(e)) from None
     session.commit()

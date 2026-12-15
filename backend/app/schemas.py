@@ -24,6 +24,8 @@ from app.models import (
     GameStatus,
     Item,
     ItemKind,
+    MobileDevice,
+    MobileDeviceCategory,
     PcPartCategory,
     PlayLink,
     SplitMode,
@@ -786,7 +788,7 @@ class CameraGearCreate(BaseModel):
 
     @model_validator(mode="after")
     def _dates_in_order(self):
-        check_camera_dates(self.buy_date, self.sell_date)
+        check_buy_sell_dates(self.buy_date, self.sell_date)
         return self
 
 
@@ -823,6 +825,61 @@ class CameraGearRead(BaseModel):
         )
 
 
-def check_camera_dates(buy_date: date | None, sell_date: date | None) -> None:
+def check_buy_sell_dates(buy_date: date | None, sell_date: date | None) -> None:
     if buy_date is not None and sell_date is not None and sell_date < buy_date:
         raise ValueError("the sell date is before the buy date")
+
+
+# --- mobile devices ---------------------------------------------------------------------------
+
+
+class MobileDeviceCreate(BaseModel):
+    category: MobileDeviceCategory
+    manufacturer: str | None = None
+    model: str = Field(min_length=1)
+    release_date: date | None = None
+    buy_date: date | None = None
+    buy_price_cents: Cents
+    sell_date: date | None = None
+    sell_price_cents: Cents | None = None
+    notes: str | None = None
+
+    @model_validator(mode="after")
+    def _dates_in_order(self):
+        check_buy_sell_dates(self.buy_date, self.sell_date)
+        return self
+
+
+class MobileDeviceUpdate(BaseModel):
+    category: MobileDeviceCategory | None = None
+    manufacturer: str | None = None
+    model: str | None = Field(None, min_length=1)
+    release_date: date | None = None
+    buy_date: date | None = None
+    buy_price_cents: Cents | None = None
+    sell_date: date | None = None
+    sell_price_cents: Cents | None = None
+    notes: str | None = None
+
+
+class MobileDeviceRead(BaseModel):
+    id: int
+    category: MobileDeviceCategory
+    manufacturer: str | None
+    model: str
+    release_date: date | None
+    buy_date: date | None
+    buy_price_cents: int
+    sell_date: date | None
+    sell_price_cents: int | None
+    notes: str | None
+    sold: bool
+    net_cost_cents: int = Field(description="buy price minus sell price")
+
+    @classmethod
+    def build(cls, device: MobileDevice) -> "MobileDeviceRead":
+        return cls(
+            **device.model_dump(),
+            sold=device.sell_price_cents is not None,
+            net_cost_cents=device.buy_price_cents - (device.sell_price_cents or 0),
+        )

@@ -1186,6 +1186,45 @@ export interface paths {
         patch: operations["update_gear_api_v1_camera_gear__gear_id__patch"];
         trace?: never;
     };
+    "/api/v1/mobile/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Devices
+         * @description All mobile devices, the newest first (unknown buy dates last).
+         */
+        get: operations["list_devices_api_v1_mobile_devices_get"];
+        put?: never;
+        /** Create Device */
+        post: operations["create_device_api_v1_mobile_devices_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mobile/devices/{device_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Device */
+        delete: operations["delete_device_api_v1_mobile_devices__device_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Device */
+        patch: operations["update_device_api_v1_mobile_devices__device_id__patch"];
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -2733,6 +2772,80 @@ export interface components {
              * @description RAWG API key configured
              */
             rawg: boolean;
+        };
+        /**
+         * MobileDeviceCategory
+         * @enum {string}
+         */
+        MobileDeviceCategory: "phone" | "tablet" | "laptop";
+        /** MobileDeviceCreate */
+        MobileDeviceCreate: {
+            category: components["schemas"]["MobileDeviceCategory"];
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /** Model */
+            model: string;
+            /** Release Date */
+            release_date?: string | null;
+            /** Buy Date */
+            buy_date?: string | null;
+            /** Buy Price Cents */
+            buy_price_cents: number;
+            /** Sell Date */
+            sell_date?: string | null;
+            /** Sell Price Cents */
+            sell_price_cents?: number | null;
+            /** Notes */
+            notes?: string | null;
+        };
+        /** MobileDeviceRead */
+        MobileDeviceRead: {
+            /** Id */
+            id: number;
+            category: components["schemas"]["MobileDeviceCategory"];
+            /** Manufacturer */
+            manufacturer: string | null;
+            /** Model */
+            model: string;
+            /** Release Date */
+            release_date: string | null;
+            /** Buy Date */
+            buy_date: string | null;
+            /** Buy Price Cents */
+            buy_price_cents: number;
+            /** Sell Date */
+            sell_date: string | null;
+            /** Sell Price Cents */
+            sell_price_cents: number | null;
+            /** Notes */
+            notes: string | null;
+            /** Sold */
+            sold: boolean;
+            /**
+             * Net Cost Cents
+             * @description buy price minus sell price
+             */
+            net_cost_cents: number;
+        };
+        /** MobileDeviceUpdate */
+        MobileDeviceUpdate: {
+            category?: components["schemas"]["MobileDeviceCategory"] | null;
+            /** Manufacturer */
+            manufacturer?: string | null;
+            /** Model */
+            model?: string | null;
+            /** Release Date */
+            release_date?: string | null;
+            /** Buy Date */
+            buy_date?: string | null;
+            /** Buy Price Cents */
+            buy_price_cents?: number | null;
+            /** Sell Date */
+            sell_date?: string | null;
+            /** Sell Price Cents */
+            sell_price_cents?: number | null;
+            /** Notes */
+            notes?: string | null;
         };
         /** NewBundleItem */
         NewBundleItem: {
@@ -6150,6 +6263,123 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CameraGearRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_devices_api_v1_mobile_devices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MobileDeviceRead"][];
+                };
+            };
+        };
+    };
+    create_device_api_v1_mobile_devices_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MobileDeviceCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MobileDeviceRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_device_api_v1_mobile_devices__device_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_device_api_v1_mobile_devices__device_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MobileDeviceUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MobileDeviceRead"];
                 };
             };
             /** @description Validation Error */

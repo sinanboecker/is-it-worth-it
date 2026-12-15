@@ -1,4 +1,4 @@
-import type { CameraGearCategory, CopyCondition, CopyFormat, GameStatus, PcPartCategory, SplitMode } from "@/api/types";
+import type { CameraGearCategory, CopyCondition, CopyFormat, GameStatus, MobileDeviceCategory, PcPartCategory, SplitMode } from "@/api/types";
 
 export const STATUS: Record<GameStatus, { label: string; color: string }> = {
   wishlist: { label: "Wishlist", color: "grape" },
@@ -43,6 +43,12 @@ export const CAMERA_GEAR_CATEGORY: Record<CameraGearCategory, string> = {
   lens: "Lenses",
   adapter: "Adapters",
   other: "Other",
+};
+
+export const MOBILE_DEVICE_CATEGORY: Record<MobileDeviceCategory, string> = {
+  phone: "Phones",
+  tablet: "Tablets",
+  laptop: "Laptops",
 };
 
 export const options = <T extends string>(labels: Record<T, string>) =>
