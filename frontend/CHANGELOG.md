@@ -3,6 +3,16 @@
 What's new in each version of Is It Worth It?. The app shows this under Settings → Changelog, and the new entries in
 a "What's new" window after an update. Each release needs an entry here (`scripts/release.sh` checks it).
 
+## 0.2.24 – 2026-12-15
+
+- Android app: edit and delete games, with rating, heart, finishes, copies, DLC, hours per device and play sessions.
+- Android app: wishlist, favorites, backlog, hardware, PC builds, camera gear and stats, under the new More tab;
+  bundles can be added and edited.
+- Android app: the same game on several platforms is one entry, and the library filters by favorites, category and year.
+- Android app: play timer with a notification, and a home screen widget to log hours.
+- Android app: shows saved data while the server can't be reached.
+- Android app: server settings, categories, backup and restore, CSV imports and this changelog.
+
 ## 0.2.23 – 2026-12-13
 
 - Changelog under Settings → About, and a "What's new" window after an update.
