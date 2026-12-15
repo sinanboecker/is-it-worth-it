@@ -27,7 +27,10 @@ interface Api {
     suspend fun health(): JsonObject
 
     @GET("now-playing")
-    suspend fun nowPlaying(): NowPlaying
+    suspend fun nowPlaying(@Query("up_next") upNext: String? = null): NowPlaying
+
+    @GET("stats/played")
+    suspend fun played(): Played
 
     @GET("categories")
     suspend fun categories(): List<Category>

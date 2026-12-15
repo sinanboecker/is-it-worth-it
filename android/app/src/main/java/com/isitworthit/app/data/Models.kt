@@ -368,3 +368,19 @@ data class AllPlatforms(
     val hoursToBreakEven: Double,
     val timesFinished: Int,
 )
+
+/** How the games of "Up next" are picked from the backlog. */
+enum class UpNextOrder(val label: String, val key: String) {
+    Oldest("Oldest in backlog", "oldest"),
+    Newest("Newest bought", "newest"),
+    Expensive("Most expensive", "expensive"),
+    Cheapest("Cheapest", "cheapest"),
+    NewRelease("Newest release", "new_release"),
+    OldRelease("Oldest release", "old_release"),
+    Started("Already started", "started"),
+    Random("Random", "random"),
+}
+
+/** Hours from play sessions in the current week, month and year. */
+@Serializable
+data class Played(val weekHours: Double, val monthHours: Double, val yearHours: Double, val anySessions: Boolean)

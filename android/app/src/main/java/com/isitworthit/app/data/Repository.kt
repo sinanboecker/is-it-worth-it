@@ -40,7 +40,8 @@ class Repository(val preferences: AppPreferences) {
         return Api.create(url).also { cached = url to it }
     }
 
-    suspend fun nowPlaying() = api().nowPlaying()
+    suspend fun nowPlaying(upNext: UpNextOrder = UpNextOrder.Oldest) = api().nowPlaying(upNext.key)
+    suspend fun played() = api().played()
     suspend fun games(
         q: String? = null,
         status: GameStatus? = null,

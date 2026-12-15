@@ -13,17 +13,24 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.MoreTime
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,15 +40,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.isitworthit.app.data.GameStatus
 import com.isitworthit.app.data.ItemSummary
 import com.isitworthit.app.data.NowPlayingCard
 import com.isitworthit.app.data.Repository
+import com.isitworthit.app.data.UpNextOrder
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NowPlayingScreen(repository: Repository, padding: PaddingValues, openGame: (Int) -> Unit) {
-    val (state, reload, refreshing) = rememberLoadable { repository.nowPlaying() }
+    // null until the saved order has been read
+    val order by repository.preferences.upNext.collectAsState(initial = null)
+    val (state, reload, refreshing) = rememberLoadable(order) { repository.nowPlaying(order ?: repository.preferences.upNext.first()) }
+    val (played) = rememberLoadable { repository.played() }
+    val actions = rememberActions()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var logging by remember { mutableStateOf<ItemSummary?>(null) }
@@ -54,15 +68,45 @@ fun NowPlayingScreen(repository: Repository, padding: PaddingValues, openGame: (
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    item { Text("Now playing", style = MaterialTheme.typography.headlineSmall) }
+                    item {
+                        Column {
+                            Text("Now playing", style = MaterialTheme.typography.headlineSmall)
+                            (played as? Loadable.Ready)?.value?.takeIf { it.anySessions }?.let {
+                                Hint("This week ${hours(it.weekHours)} · month ${hours(it.monthHours)} · year ${hours(it.yearHours)}")
+                            }
+                        }
+                    }
                     if (now.playing.isEmpty() && now.onHold.isEmpty() && now.upNext.isEmpty()) {
                         item { Text("Nothing in progress. Set a game to Playing in the library.") }
                     }
                     cards("Playing", now.playing, openGame) { logging = it }
                     cards("On hold", now.onHold, openGame) { logging = it }
-                    if (now.upNext.isNotEmpty()) {
-                        item { SectionTitle("Up next") }
-                        items(now.upNext, key = { "next-${it.id}" }) { game -> GameRow(game, onClick = { openGame(game.id) }) }
+                    if (now.upNext.isNotEmpty() || order != UpNextOrder.Oldest) {
+                        item {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Up next", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                                if (order == UpNextOrder.Random) {
+                                    IconButton(onClick = reload) { Icon(Icons.Default.Shuffle, contentDescription = "Shuffle") }
+                                }
+                                OrderMenu(order ?: UpNextOrder.Oldest) { actions.run { repository.preferences.setUpNext(it) } }
+                            }
+                        }
+                        if (now.upNext.isEmpty()) {
+                            item { Hint(if (order == UpNextOrder.Started) "No backlog game has hours yet." else "Your backlog is empty.") }
+                        }
+                        items(now.upNext, key = { "next-${it.id}" }) { game ->
+                            GameRow(
+                                game, onClick = { openGame(game.id) },
+                                detail = game.copiesSummary.firstBoughtOn?.let { "bought ${date(it)}" },
+                            ) {
+                                TextButton(onClick = {
+                                    actions.run("Playing ${game.name}") {
+                                        repository.setStatus(game.id, GameStatus.Playing)
+                                        reload()
+                                    }
+                                }) { Text("Start") }
+                            }
+                        }
                     }
                 }
             }
@@ -80,6 +124,20 @@ fun NowPlayingScreen(repository: Repository, padding: PaddingValues, openGame: (
                 scope.launch { snackbar.reportLogged(repository, result) { reload() } }
             },
         )
+    }
+}
+
+@Composable
+private fun OrderMenu(order: UpNextOrder, onPick: (UpNextOrder) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        TextButton(onClick = { open = true }) {
+            Text(order.label)
+            Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            UpNextOrder.entries.forEach { DropdownMenuItem(text = { Text(it.label) }, onClick = { open = false; onPick(it) }) }
+        }
     }
 }
 

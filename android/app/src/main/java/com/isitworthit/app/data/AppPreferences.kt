@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.map
 private val Context.dataStore by preferencesDataStore(name = "settings")
 private val SERVER_URL = stringPreferencesKey("server_url")
 private val THEME = stringPreferencesKey("theme")
+private val UP_NEXT = stringPreferencesKey("up_next")
 
 enum class ThemeMode(val label: String) { System("System"), Light("Light"), Dark("Dark") }
 
@@ -17,6 +18,14 @@ class AppPreferences(private val context: Context) {
     val serverUrl: Flow<String?> = context.dataStore.data.map { it[SERVER_URL] }
     val theme: Flow<ThemeMode> = context.dataStore.data.map { prefs ->
         ThemeMode.entries.find { it.name == prefs[THEME] } ?: ThemeMode.System
+    }
+
+    val upNext: Flow<UpNextOrder> = context.dataStore.data.map { prefs ->
+        UpNextOrder.entries.find { it.name == prefs[UP_NEXT] } ?: UpNextOrder.Oldest
+    }
+
+    suspend fun setUpNext(order: UpNextOrder) {
+        context.dataStore.edit { it[UP_NEXT] = order.name }
     }
 
     suspend fun setServerUrl(url: String) {
