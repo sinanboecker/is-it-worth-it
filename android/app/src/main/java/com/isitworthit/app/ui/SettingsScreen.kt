@@ -2,8 +2,8 @@ package com.isitworthit.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -38,7 +38,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(repository: Repository, padding: PaddingValues, onSaved: () -> Unit) {
+fun SettingsScreen(repository: Repository, onSaved: () -> Unit) {
     val scope = rememberCoroutineScope()
     var url by rememberSaveable { mutableStateOf("") }
     var result by rememberSaveable { mutableStateOf<String?>(null) }
@@ -62,7 +62,7 @@ fun SettingsScreen(repository: Repository, padding: PaddingValues, onSaved: () -
     }
 
     Column(
-        Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp).fillMaxWidth(),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Server", style = MaterialTheme.typography.headlineSmall)

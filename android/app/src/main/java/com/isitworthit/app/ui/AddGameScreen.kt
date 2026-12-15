@@ -71,7 +71,7 @@ private val boughtStatuses = GameStatus.entries - GameStatus.Wishlist
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddGameScreen(repository: Repository, onClose: () -> Unit, onAdded: (Int) -> Unit) {
+fun AddGameScreen(repository: Repository, wishlist: Boolean, onClose: () -> Unit, onAdded: (Int) -> Unit) {
     val (state, reload) = rememberLoadable {
         AddGameOptions(
             repository.categories().filter { it.type == "platform" },
@@ -93,7 +93,7 @@ fun AddGameScreen(repository: Repository, onClose: () -> Unit, onAdded: (Int) ->
                 if (options.categories.isEmpty()) {
                     Text("Add a platform category in the web UI first.", Modifier.padding(16.dp))
                 } else {
-                    AddGameForm(repository, options, onAdded)
+                    AddGameForm(repository, options, wishlist, onAdded)
                 }
             }
         }
@@ -102,12 +102,12 @@ fun AddGameScreen(repository: Repository, onClose: () -> Unit, onAdded: (Int) ->
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun AddGameForm(repository: Repository, options: AddGameOptions, onAdded: (Int) -> Unit) {
+private fun AddGameForm(repository: Repository, options: AddGameOptions, wishlist: Boolean, onAdded: (Int) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var categoryId by rememberSaveable { mutableStateOf(options.categories.first().id) }
     var name by rememberSaveable { mutableStateOf("") }
-    var bought by rememberSaveable { mutableStateOf(true) }
+    var bought by rememberSaveable { mutableStateOf(!wishlist) }
     var status by rememberSaveable { mutableStateOf(GameStatus.Backlog) }
     var price by rememberSaveable { mutableStateOf("") }
     var buyDate by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }

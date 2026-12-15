@@ -38,6 +38,9 @@ interface Api {
         @Query("q") q: String? = null,
         @Query("status") status: String? = null,
         @Query("sort") sort: String = "name",
+        @Query("category") category: Int? = null,
+        @Query("year") year: Int? = null,
+        @Query("favorite") favorite: Boolean? = null,
     ): List<ItemSummary>
 
     @GET("items/{id}")
@@ -66,7 +69,7 @@ interface Api {
     suspend fun hardware(): List<ItemSummary>
 
     @GET("stats/summary")
-    suspend fun summary(): Totals
+    suspend fun summary(@Query("category") category: Int? = null, @Query("year") year: Int? = null): Totals
 
     @GET("stats/yearly")
     suspend fun yearly(): List<YearStats>

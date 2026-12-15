@@ -1,9 +1,12 @@
 package com.isitworthit.app.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -16,7 +19,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -29,25 +31,27 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.isitworthit.app.data.Repository
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
     Dashboard("dashboard", "Dashboard", Icons.Default.Dashboard),
     NowPlaying("now", "Playing", Icons.Default.PlayArrow),
     Library("library", "Library", Icons.AutoMirrored.Filled.List),
     Journal("journal", "Journal", Icons.AutoMirrored.Filled.MenuBook),
-    Settings("settings", "Settings", Icons.Default.Settings),
+    More("more", "More", Icons.Default.Menu),
 }
+
+private class SavedServer(val url: String?)
 
 @Composable
 fun AppRoot(repository: Repository) {
-    val serverUrl by repository.preferences.serverUrl.collectAsState(initial = null)
-    // Open Settings first until a server address has been saved.
-    var start by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) {
-        start = if (repository.preferences.serverUrl.first() == null) Tab.Settings.route else Tab.Dashboard.route
+    // null until the saved address has been read; its value is null until one has been saved
+    val saved by remember { repository.preferences.serverUrl.map { SavedServer(it) } }.collectAsState(initial = null)
+    val serverUrl = (saved ?: return).url
+    if (serverUrl == null) {
+        Scaffold { padding -> Box(Modifier.padding(padding)) { SettingsScreen(repository, onSaved = {}) } }
+        return
     }
-    val startRoute = start ?: return
 
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
@@ -82,7 +86,7 @@ fun AppRoot(repository: Repository) {
                 }
             },
         ) { padding ->
-            NavHost(nav, startDestination = startRoute, modifier = Modifier) {
+            NavHost(nav, startDestination = Tab.Dashboard.route, modifier = Modifier) {
                 val openGame = { id: Int -> nav.navigate("game/$id") }
                 val openBundle = { id: Int -> nav.navigate("bundle/$id") }
                 composable(Tab.Dashboard.route) {
@@ -96,18 +100,27 @@ fun AppRoot(repository: Repository) {
                 composable(Tab.Library.route) {
                     LibraryScreen(repository, padding, openGame, addGame = { nav.navigate("add") })
                 }
-                composable("add") {
-                    AddGameScreen(repository, onClose = { nav.popBackStack() }, onAdded = { id ->
-                        nav.navigate("game/$id") { popUpTo("add") { inclusive = true } }
-                    })
+                composable(
+                    "add?wishlist={wishlist}",
+                    arguments = listOf(navArgument("wishlist") { type = NavType.BoolType; defaultValue = false }),
+                ) {
+                    AddGameScreen(
+                        repository, it.arguments!!.getBoolean("wishlist"),
+                        onClose = { nav.popBackStack() },
+                        onAdded = { id -> nav.navigate("game/$id") { popUpTo("add?wishlist={wishlist}") { inclusive = true } } },
+                    )
                 }
                 composable(Tab.Journal.route) { JournalScreen(repository, padding, openGame) }
-                composable(Tab.Settings.route) {
-                    SettingsScreen(repository, padding, onSaved = {
-                        nav.navigate(Tab.Dashboard.route) {
-                            popUpTo(nav.graph.findStartDestination().id) { inclusive = true }
-                        }
-                    })
+                composable(Tab.More.route) { MoreScreen(padding, open = { nav.navigate(it) }) }
+                composable("wishlist") {
+                    WishlistScreen(repository, onBack = { nav.popBackStack() }, openGame, addGame = { nav.navigate("add?wishlist=true") })
+                }
+                composable("favorites") { FavoritesScreen(repository, onBack = { nav.popBackStack() }, openGame) }
+                composable("backlog") { BacklogScreen(repository, onBack = { nav.popBackStack() }, openGame) }
+                composable("settings") {
+                    Page("Settings", onBack = { nav.popBackStack() }) {
+                        SettingsScreen(repository, onSaved = { openTab(Tab.Dashboard) })
+                    }
                 }
                 composable("game/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) {
                     GameScreen(repository, it.arguments!!.getInt("id"), onBack = { nav.popBackStack() }, openBundle = openBundle, switchGame = { id ->

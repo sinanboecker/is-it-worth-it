@@ -48,8 +48,6 @@ import com.isitworthit.app.data.GameStatus
 import com.isitworthit.app.data.ItemSummary
 import com.isitworthit.app.data.Repository
 import com.isitworthit.app.data.YearStats
-import java.text.NumberFormat
-import java.util.Locale
 
 /** What the per-year card shows; mirrors the yearly charts on the web dashboard. */
 private enum class YearMetric(val label: String, val value: (YearStats) -> Double?, val format: (YearStats) -> String) {
@@ -99,12 +97,11 @@ fun DashboardScreen(
 @Composable
 private fun StatTiles(data: Dashboard, openNowPlaying: () -> Unit) {
     val t = data.totals
-    val percent = NumberFormat.getPercentInstance(Locale.GERMANY)
     val tiles = listOf<@Composable (Modifier) -> Unit>(
         { StatTile("Total spent", money(t.totalCostCents), "incl. ${money(t.hardwareCostCents)} hardware", it) },
         { StatTile("Hours played", hours(t.hours), null, it) },
         { StatTile("All-in €/h", perHour(t.allInCostPerHourCents), "games only ${perHour(t.gamesCostPerHourCents)}", it) },
-        { StatTile("Games", "${t.gamesCount}", "worth it: ${t.worthItRate?.let(percent::format) ?: "–"}", it) },
+        { StatTile("Games", "${t.gamesCount}", "worth it: ${percent(t.worthItRate)}", it) },
         { StatTile("Backlog", "${t.statusCounts["backlog"] ?: 0}", "${money(t.backlogValueCents)} not played yet", it) },
         {
             StatTile(

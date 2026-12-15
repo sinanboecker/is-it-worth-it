@@ -16,6 +16,8 @@ private val dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 fun money(cents: Int?): String = if (cents == null) "–" else euro.format(cents / 100.0)
 fun perHour(cents: Int?): String = if (cents == null) "–" else "${money(cents)}/h"
 fun hours(h: Double?): String = if (h == null) "–" else "${number.format(h)} h"
+private val percentFormat = NumberFormat.getPercentInstance(locale)
+fun percent(share: Double?): String = if (share == null) "–" else percentFormat.format(share)
 fun date(iso: String?): String = iso?.let {
     runCatching { LocalDate.parse(it.take(10)).format(dateFormat) }.getOrDefault(it)
 } ?: "–"

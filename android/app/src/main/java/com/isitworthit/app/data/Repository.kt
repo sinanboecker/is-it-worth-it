@@ -41,8 +41,21 @@ class Repository(val preferences: AppPreferences) {
     }
 
     suspend fun nowPlaying() = api().nowPlaying()
-    suspend fun games(q: String?, status: GameStatus?, sort: String) =
-        api().items(q = q?.ifBlank { null }, status = status?.key, sort = sort)
+    suspend fun games(
+        q: String? = null,
+        status: GameStatus? = null,
+        sort: String = "name",
+        category: Int? = null,
+        year: Int? = null,
+        favorite: Boolean = false,
+    ) = api().items(
+        q = q?.ifBlank { null }, status = status?.key, sort = sort,
+        category = category, year = year, favorite = true.takeIf { favorite },
+    )
+    suspend fun totals(category: Int?, year: Int?) = api().summary(category, year)
+
+    /** The years games were bought in, newest first. */
+    suspend fun years() = api().yearly().map { it.year }.sortedDescending()
     suspend fun item(id: Int) = api().item(id)
     suspend fun updateItem(id: Int, body: JsonObject) = api().updateItem(id, body)
     suspend fun setStatus(id: Int, status: GameStatus) = updateItem(id, buildJsonObject { put("status", status.key) })
