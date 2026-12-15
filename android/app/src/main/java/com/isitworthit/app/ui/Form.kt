@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -40,6 +41,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -55,13 +57,13 @@ import kotlinx.serialization.json.JsonPrimitive
 // Every "add" and "edit" in the app is a full-screen form on top of the current page. A form is described by its
 // fields; the values are kept as text and turned into the JSON body the API expects when it is saved.
 
-enum class FieldKind { Text, Lines, Url, Money, Number, Int, Date, Switch, Choice, Id, Store, Rating }
+enum class FieldKind { Text, Lines, Url, Money, Number, Int, Date, Switch, Choice, Id, Suggest, Rating }
 
 typealias FormValues = Map<String, String>
 
 /**
  * One input. [key] is the JSON name in the request body, [options] are value/label pairs for a choice ([FieldKind.Id]
- * is a choice whose value is a number). An optional field left blank is sent as null.
+ * is a choice whose value is a number, [FieldKind.Suggest] is free text with the options as suggestions). An optional field left blank is sent as null.
  */
 class FormField(
     val key: String,
@@ -243,14 +245,17 @@ fun FormFields(fields: List<FormField>, values: FormValues, set: (String, String
             when (field.kind) {
                 FieldKind.Money -> MoneyField(label, value, change, Modifier.fillMaxWidth(), enabled)
                 FieldKind.Date -> DateField(label, value, change, Modifier.fillMaxWidth(), enabled, clearable = !field.required)
-                FieldKind.Store -> StoreField(value, field.options.map { it.first }, change)
+                FieldKind.Suggest -> SuggestField(label, value, field.options.map { it.first }, change)
                 FieldKind.Rating -> Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(field.label, Modifier.weight(1f))
                     Stars(parseNumber(value)) { change(numberText(it)) }
                 }
-                FieldKind.Switch -> Row(verticalAlignment = Alignment.CenterVertically) {
+                FieldKind.Switch -> Row(
+                    Modifier.toggleable(value == "true", enabled, Role.Switch) { change("$it") },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(label, Modifier.weight(1f))
-                    Switch(checked = value == "true", onCheckedChange = { change("$it") }, enabled = enabled)
+                    Switch(checked = value == "true", onCheckedChange = null, enabled = enabled)
                 }
                 FieldKind.Choice, FieldKind.Id -> {
                     // an optional choice can be taken back

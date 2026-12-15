@@ -92,6 +92,15 @@ interface Api {
     @DELETE("items/{id}/completions/{completion}")
     suspend fun deleteCompletion(@Path("id") id: Int, @Path("completion") completion: Int): Item
 
+    @POST("items/{id}/copies")
+    suspend fun addCopy(@Path("id") id: Int, @Body body: JsonObject): Item
+
+    @PATCH("items/{id}/copies/{copy}")
+    suspend fun updateCopy(@Path("id") id: Int, @Path("copy") copy: Int, @Body body: JsonObject): Item
+
+    @DELETE("items/{id}/copies/{copy}")
+    suspend fun deleteCopy(@Path("id") id: Int, @Path("copy") copy: Int): Item
+
     @GET("stores")
     suspend fun stores(): List<String>
 

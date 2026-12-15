@@ -35,6 +35,8 @@ data class ValueRead(
 @Serializable
 data class CopiesSummary(
     val copiesCount: Int = 0,
+    val ownedCopies: Int = 0,
+    val soldCopies: Int = 0,
     val owned: Boolean = false,
     val sold: Boolean = false,
     val firstBoughtOn: String? = null,
@@ -279,7 +281,24 @@ data class BundleTotals(val count: Int, val spentCents: Int, val earnedCents: In
 }
 
 @Serializable
-data class Copy(val id: Int, val bundleId: Int? = null)
+data class Copy(
+    val id: Int,
+    val buyDate: String? = null,
+    val buyPriceCents: Int = 0,
+    val store: String? = null,
+    val format: String = "digital",
+    val condition: String? = null,
+    val sellPriceCents: Int? = null,
+    val sellDate: String? = null,
+    val note: String? = null,
+    val won: Boolean = false,
+    val traded: Boolean = false,
+    val backup: Boolean = false,
+    val loaned: Boolean = false,
+    val bundleId: Int? = null,
+    val isSold: Boolean = false,
+    val daysOwned: Int? = null,
+)
 
 /** One time a game was finished. */
 @Serializable

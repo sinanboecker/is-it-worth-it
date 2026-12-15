@@ -1,6 +1,5 @@
 package com.isitworthit.app.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreTime
@@ -37,7 +35,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
@@ -154,23 +151,18 @@ private fun GameDetails(repository: Repository, item: Item, openBundle: (Int) ->
             CompletionsSection(repository, item, onChanged)
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            SectionTitle("Dates")
-            DateRow("First bought", item.copiesSummary.firstBoughtOn)
-            DateRow("Started", item.startedOn)
-            DateRow("Last played", item.lastPlayedOn)
-            value?.lastFinishedOn?.let { DateRow("Last finished", it) }
-        }
-
-        item.copies.mapNotNull { it.bundleId }.distinct().forEach { bundleId ->
-            OutlinedCard(Modifier.fillMaxWidth().clickable { openBundle(bundleId) }) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Bought in a bundle", Modifier.weight(1f))
-                    Text("Open bundle", color = MaterialTheme.colorScheme.primary)
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                }
+        if (item.status != GameStatus.Wishlist) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                SectionTitle("Dates")
+                DateRow("First bought", item.copiesSummary.firstBoughtOn)
+                DateRow("Started", item.startedOn)
+                DateRow("Last played", item.lastPlayedOn)
+                value?.lastFinishedOn?.let { DateRow("Last finished", it) }
             }
         }
+
+        if (item.status == GameStatus.Wishlist) WishlistSection(repository, item, onChanged)
+        else CopiesSection(repository, item, openBundle, onChanged)
 
         item.summary?.takeIf { it.isNotBlank() }?.let {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

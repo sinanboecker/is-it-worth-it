@@ -192,7 +192,7 @@ private fun AddGameForm(repository: Repository, options: AddGameOptions, onAdded
                 MoneyField("Price", price, { price = it }, Modifier.weight(1f))
                 DateField("Bought on", buyDate, { buyDate = it }, Modifier.weight(1f))
             }
-            StoreField(store, options.stores) { store = it }
+            SuggestField("Store (optional)", store, options.stores) { store = it }
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 listOf(true to "Digital", false to "Physical").forEachIndexed { index, (isDigital, label) ->
                     SegmentedButton(

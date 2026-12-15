@@ -70,17 +70,17 @@ fun Dropdown(label: String, value: String, options: List<String>, enabled: Boole
     }
 }
 
-/** A free-text store with the stores already used as suggestions. */
+/** Free text with suggestions, e.g. the stores already used. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StoreField(value: String, stores: List<String>, onChange: (String) -> Unit) {
+fun SuggestField(label: String, value: String, suggestions: List<String>, onChange: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val matches = stores.filter { it.contains(value.trim(), ignoreCase = true) && !it.equals(value.trim(), ignoreCase = true) }
+    val matches = suggestions.filter { it.contains(value.trim(), ignoreCase = true) && !it.equals(value.trim(), ignoreCase = true) }
     ExposedDropdownMenuBox(expanded = open && matches.isNotEmpty(), onExpandedChange = { open = it }) {
         OutlinedTextField(
             value = value,
             onValueChange = { onChange(it); open = true },
-            label = { Text("Store (optional)") },
+            label = { Text(label) },
             singleLine = true,
             modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryEditable).fillMaxWidth(),
         )
