@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AssistChip
@@ -32,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import com.isitworthit.app.data.AllPlatforms
 import com.isitworthit.app.data.GameStatus
@@ -39,6 +42,7 @@ import com.isitworthit.app.data.Item
 import com.isitworthit.app.data.RawgCandidate
 import com.isitworthit.app.data.Repository
 import java.io.IOException
+import java.net.URLEncoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -221,5 +225,36 @@ fun AllPlatformsCard(all: AllPlatforms) {
                 perRow = 3,
             )
         }
+    }
+}
+
+/** The game on Steam, when its app ID is known, and on gg.deals while it's on the wishlist. */
+@Composable
+fun StoreLinks(item: Item) {
+    val uriHandler = LocalUriHandler.current
+    val links = listOfNotNull(
+        item.steamAppId?.let { "Steam" to "https://store.steampowered.com/app/$it/" },
+        if (item.status == GameStatus.Wishlist) "gg.deals" to ggDealsUrl(item.name, item.ggdealsSlug, item.steamAppId) else null,
+        item.rawgSlug?.let { "RAWG" to "https://rawg.io/games/$it" },
+    )
+    if (links.isEmpty()) return
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        links.forEach { (label, url) ->
+            AssistChip(
+                onClick = { uriHandler.openUri(url) },
+                label = { Text(label) },
+                trailingIcon = { Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, Modifier.size(16.dp)) },
+            )
+        }
+    }
+}
+
+/** The game's page on gg.deals when its name there is known, else by Steam app ID, else a search for it. */
+fun ggDealsUrl(name: String, slug: String?, steamAppId: Int?): String {
+    fun encode(text: String) = URLEncoder.encode(text, "UTF-8").replace("+", "%20")
+    return when {
+        slug != null -> "https://gg.deals/game/${encode(slug)}/"
+        steamAppId != null -> "https://gg.deals/steam/app/$steamAppId/"
+        else -> "https://gg.deals/games/?title=${encode(name)}"
     }
 }

@@ -127,6 +127,7 @@ private fun GameDetails(
     ) {
         ItemHeader(repository, item, onChanged)
         if (item.otherPlatforms.isNotEmpty()) PlatformSwitch(item, switchGame)
+        if (item.kind == "game") StoreLinks(item)
 
         if (value != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

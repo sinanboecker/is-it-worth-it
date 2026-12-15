@@ -4,6 +4,7 @@ import com.isitworthit.app.data.ItemSummary
 import com.isitworthit.app.data.ValueRead
 import com.isitworthit.app.data.combineGroup
 import com.isitworthit.app.data.groupSameGames
+import com.isitworthit.app.ui.ggDealsUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -41,5 +42,12 @@ class SameGameTest {
         assertEquals(600, one.value!!.costPerHourCents)
         assertFalse(one.value!!.worthIt)
         assertEquals(5.0, one.value!!.hoursToBreakEven, 0.0)
+    }
+
+    @Test
+    fun ggDealsLink() {
+        assertEquals("https://gg.deals/game/hades/", ggDealsUrl("Hades", "hades", 1145360))
+        assertEquals("https://gg.deals/steam/app/1145360/", ggDealsUrl("Hades", null, 1145360))
+        assertEquals("https://gg.deals/games/?title=Mafia%3A%20The%20Old%20Country", ggDealsUrl("Mafia: The Old Country", null, null))
     }
 }
