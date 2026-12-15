@@ -123,9 +123,12 @@ fun AppRoot(repository: Repository) {
                 composable("camera") { CameraScreen(repository, onBack = { nav.popBackStack() }) }
                 composable("settings") {
                     Page("Settings", onBack = { nav.popBackStack() }) {
-                        SettingsScreen(repository, onSaved = { openTab(Tab.Dashboard) }) { ServerSettings(repository) }
+                        SettingsScreen(repository, onSaved = { openTab(Tab.Dashboard) }) {
+                            ServerSettings(repository, openData = { nav.navigate("data") })
+                        }
                     }
                 }
+                composable("data") { DataScreen(repository, onBack = { nav.popBackStack() }) }
                 composable("game/{id}", arguments = listOf(navArgument("id") { type = NavType.IntType })) {
                     GameScreen(repository, it.arguments!!.getInt("id"), onBack = { nav.popBackStack() }, openBundle = openBundle, switchGame = { id ->
                         nav.navigate("game/$id") { popUpTo("game/{id}") { inclusive = true } }

@@ -9,6 +9,7 @@ import kotlinx.serialization.json.JsonObject
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
+import okhttp3.ResponseBody
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.Body
@@ -21,6 +22,8 @@ import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.Streaming
+import retrofit2.http.Url
 
 interface Api {
     @GET("health")
@@ -257,6 +260,22 @@ interface Api {
     @PUT("settings")
     suspend fun updateSettings(@Body body: JsonObject): ServerConfig
 
+    @Streaming
+    @GET("export/json")
+    suspend fun export(@Query("images") images: Boolean): ResponseBody
+
+    @Multipart
+    @POST("import/json")
+    suspend fun importJson(@Query("mode") mode: String, @Part file: MultipartBody.Part): Map<String, Int>
+
+    /** The CSV imports: a preview of what a file would change, then the same again to do it. */
+    @Multipart
+    @POST
+    suspend fun importFile(@Url path: String, @Part parts: List<MultipartBody.Part>): JsonObject
+
+    @POST
+    suspend fun importRows(@Url path: String, @Body body: JsonObject): JsonObject
+
     @GET("journal")
     suspend fun journal(): Journal
 
@@ -273,7 +292,7 @@ interface Api {
 
         private val client = OkHttpClient.Builder()
             .connectTimeout(5, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS) // an import or a RAWG lookup takes a while
             .build()
 
         /** [serverUrl] is the normalized server root, e.g. `http://192.168.1.10:8820`. */

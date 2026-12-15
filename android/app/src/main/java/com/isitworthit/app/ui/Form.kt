@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.isitworthit.app.data.errorMessage
 import kotlinx.coroutines.CancellationException
@@ -180,21 +181,25 @@ fun FormPage(
     canSave: Boolean,
     saveLabel: String = "Save",
     delete: Delete? = null,
+    /** Shown after saving, where the page below doesn't show the result. */
+    success: String? = null,
     save: suspend () -> Unit,
     content: @Composable () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var deleting by remember { mutableStateOf(false) }
 
-    fun run(action: suspend () -> Unit) {
+    fun run(success: String? = null, action: suspend () -> Unit) {
         busy = true
         error = null
         scope.launch {
             try {
                 action()
                 close()
+                success?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -208,7 +213,7 @@ fun FormPage(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(title, maxLines = 1) },
+                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = close) { Icon(Icons.Default.Close, contentDescription = "Cancel") } },
                 actions = {
                     if (delete != null) {
@@ -216,7 +221,7 @@ fun FormPage(
                             Icon(Icons.Default.Delete, contentDescription = "Delete")
                         }
                     }
-                    TextButton(onClick = { run(save) }, enabled = canSave && !busy) { Text(saveLabel) }
+                    TextButton(onClick = { run(success, save) }, enabled = canSave && !busy) { Text(saveLabel) }
                 },
             )
         },
@@ -230,7 +235,7 @@ fun FormPage(
         }
     }
     if (deleting && delete != null) {
-        ConfirmDialog(delete.question, delete.detail, "Delete", onDismiss = { deleting = false }) { run(delete.action) }
+        ConfirmDialog(delete.question, delete.detail, "Delete", onDismiss = { deleting = false }) { run(action = delete.action) }
     }
 }
 

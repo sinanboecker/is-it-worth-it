@@ -1,11 +1,15 @@
 package com.isitworthit.app.data
 
 import java.io.IOException
+import java.io.OutputStream
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -14,6 +18,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.HttpException
 
@@ -120,6 +125,16 @@ class Repository(val preferences: AppPreferences) {
     suspend fun cameraGear() = api().cameraGear()
     suspend fun saveCameraGear(id: Int?, body: JsonObject) = if (id == null) api().addCameraGear(body) else api().updateCameraGear(id, body)
     suspend fun deleteCameraGear(id: Int) = api().deleteCameraGear(id)
+    /** Writes a backup of everything to [out]: JSON, or a ZIP with the images. */
+    suspend fun export(images: Boolean, out: OutputStream) = withContext(Dispatchers.IO) {
+        api().export(images).use { it.byteStream().copyTo(out) }
+    }
+    suspend fun importJson(file: RequestBody, replace: Boolean) = api().importJson(if (replace) "replace" else "empty", filePart(file))
+        .also { categories() }
+    suspend fun importFile(path: String, file: RequestBody, options: Map<String, String> = emptyMap()) =
+        api().importFile(path, options.map { (key, value) -> MultipartBody.Part.createFormData(key, value) } + filePart(file))
+    suspend fun importRows(path: String, rows: JsonElement) = api().importRows(path, JsonObject(mapOf("rows" to rows)))
+    private fun filePart(file: RequestBody) = MultipartBody.Part.createFormData("file", "import", file)
     suspend fun journal() = api().journal()
     suspend fun gameBundles() = api().bundles().filter { it.isGameBundle }
     suspend fun bundle(id: Int) = api().bundle(id)
