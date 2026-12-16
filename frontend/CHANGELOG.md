@@ -3,6 +3,11 @@
 What's new in each version of Is It Worth It?. The app shows this under Settings → Changelog, and the new entries in
 a "What's new" window after an update. Each release needs an entry here (`scripts/release.sh` checks it).
 
+## 0.2.26 – 2026-12-16
+
+- Mobile: shows how many days and years a device was used (from the buy date until it was sold, or today) and
+  what it cost per day.
+
 ## 0.2.25 – 2026-12-15
 
 - New Mobile page for phones, tablets and laptops. Manufacturer, model and type are filled in from the device's name.

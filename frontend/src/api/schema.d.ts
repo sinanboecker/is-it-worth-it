@@ -2826,6 +2826,18 @@ export interface components {
              * @description buy price minus sell price
              */
             net_cost_cents: number;
+            /**
+             * Used Days
+             * @description from the buy date until the sell date, or today if not sold; None if a date is unknown
+             */
+            used_days: number | null;
+            /** Used Years */
+            used_years: number | null;
+            /**
+             * Cost Per Day Cents
+             * @description net cost per used day; None for less than a day
+             */
+            cost_per_day_cents: number | null;
         };
         /** MobileDeviceUpdate */
         MobileDeviceUpdate: {

@@ -103,6 +103,7 @@ export function OwnedTable<T extends Owned, C extends string>({
   icons,
   nameOf,
   columns,
+  usageColumns = [],
   sortKey,
   onAdd,
   onEdit,
@@ -113,6 +114,8 @@ export function OwnedTable<T extends Owned, C extends string>({
   icons: Record<C, IconComponent>;
   nameOf: (g: T) => string;
   columns: OwnedColumn<T>[];
+  /** Shown after the dates. */
+  usageColumns?: OwnedColumn<T>[];
   /** Where the sort order is remembered. */
   sortKey: string;
   onAdd: (category: C) => void;
@@ -123,7 +126,7 @@ export function OwnedTable<T extends Owned, C extends string>({
     defaultValue: { key: "bought", desc: true },
     getInitialValueInEffect: false,
   });
-  const all: OwnedColumn<T>[] = [...columns, ...COLUMNS];
+  const all: OwnedColumn<T>[] = [...columns, ...COLUMNS.flatMap((c) => (c.key === "sold_on" ? [c, ...usageColumns] : [c]))];
   const sortBy = (all.find((c) => c.key === sort.key) ?? all.find((c) => c.key === "bought")!).sort;
   const sorted = (group: T[]) =>
     [...group].sort((a, b) => (sort.desc ? -1 : 1) * compareSortKeys(sortBy(a), sortBy(b)) || compareSortKeys(nameOf(a), nameOf(b)));

@@ -9661,6 +9661,41 @@
             "type": "integer",
             "title": "Net Cost Cents",
             "description": "buy price minus sell price"
+          },
+          "used_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used Days",
+            "description": "from the buy date until the sell date, or today if not sold; None if a date is unknown"
+          },
+          "used_years": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used Years"
+          },
+          "cost_per_day_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Per Day Cents",
+            "description": "net cost per used day; None for less than a day"
           }
         },
         "type": "object",
@@ -9676,7 +9711,10 @@
           "sell_price_cents",
           "notes",
           "sold",
-          "net_cost_cents"
+          "net_cost_cents",
+          "used_days",
+          "used_years",
+          "cost_per_day_cents"
         ],
         "title": "MobileDeviceRead"
       },

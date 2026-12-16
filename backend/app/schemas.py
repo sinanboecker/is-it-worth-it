@@ -9,7 +9,7 @@ from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
-from app import calc, titles
+from app import calc, pc, titles
 from app.models import (
     COPY_TAGS,
     CameraGear,
@@ -875,11 +875,23 @@ class MobileDeviceRead(BaseModel):
     notes: str | None
     sold: bool
     net_cost_cents: int = Field(description="buy price minus sell price")
+    used_days: int | None = Field(
+        description="from the buy date until the sell date, or today if not sold; None if a date is unknown"
+    )
+    used_years: float | None
+    cost_per_day_cents: int | None = Field(description="net cost per used day; None for less than a day")
 
     @classmethod
-    def build(cls, device: MobileDevice) -> "MobileDeviceRead":
+    def build(cls, device: MobileDevice, today: date) -> "MobileDeviceRead":
+        sold = device.sell_price_cents is not None
+        net_cost = device.buy_price_cents - (device.sell_price_cents or 0)
+        until = device.sell_date or (None if sold else today)  # sold on an unknown date: no end
+        used = pc.usage(device.buy_date, until, net_cost) if device.buy_date and until else None
         return cls(
             **device.model_dump(),
-            sold=device.sell_price_cents is not None,
-            net_cost_cents=device.buy_price_cents - (device.sell_price_cents or 0),
+            sold=sold,
+            net_cost_cents=net_cost,
+            used_days=used.days if used else None,
+            used_years=used.years if used else None,
+            cost_per_day_cents=used.cost_per_day_cents if used else None,
         )
